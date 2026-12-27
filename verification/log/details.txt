@@ -1,0 +1,5 @@
+Root 0, layouts 6676, leaves 44696, early closures 0, input 177017, output 19208584, 0.689 CPU s
+Checked root 0. Cumulative splits 6676, leaves 44696
+Root 1, layouts 46419, leaves 323200, early closures 0, input 1212600, output 153137021, 5.254 CPU s
+Checked root 1. Cumulative splits 46419, leaves 323200
+2266 packets, 150685310 of 153137021 bytes in worker jobs, 12570 ms

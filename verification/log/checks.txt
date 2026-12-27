@@ -1,0 +1,84 @@
+Reading the bundled export
+Uncompressed SHA-256 cf5b1e1d8f342e0574374ea9221c41af69d7edba3d2c28cb362b2561f7a634a5
+Checking the export with Nanoda
+theorem Moser.family_constant (accepted : Moser.Verify.Verified) :
+  IsLeast (Set.ofPred (fun (b : Real) => Moser.FamilyUniversal b)) Moser.C :=
+  _
+
+def Moser.Verify.Verified : Sort 0 := Moser.Verify.Reaches Moser.Verify.roots List.nil
+
+def Moser.C :
+  Real :=
+  HDiv.hDiv (HAdd.hAdd (OfNat.ofNat 2) (Real.sqrt (OfNat.ofNat 3))) (OfNat.ofNat 3)
+
+def Moser.R : Real := HDiv.hDiv (OfNat.ofNat 87) (OfNat.ofNat 70)
+
+theorem Moser.packing_stability (accepted : Moser.Verify.Verified) :
+  forall {s : Nat → Real} {S : Real},
+  Moser.Ordered s → HasSum (fun (i : Nat) => HPow.hPow (s i) (OfNat.ofNat 2)) S
+      (SummationFilter.unconditional Nat) →
+  LT.lt (OfNat.ofNat 0) S → Moser.FitsArea s (Moser.targetArea s S) :=
+  _
+
+theorem Moser.local_exact :
+  forall {s : Nat → Real} {S : Real},
+  Moser.Ordered s → HasSum (fun (i : Nat) => HPow.hPow (s i) (OfNat.ofNat 2)) S
+      (SummationFilter.unconditional Nat) →
+  LT.lt (OfNat.ofNat 0) S → LE.le
+      (HAdd.hAdd (HMul.hMul Moser.R (Moser.headArea s))
+        (HMul.hMul (HDiv.hDiv (OfNat.ofNat 3) (OfNat.ofNat 70)) (HSub.hSub S (Moser.headArea s))))
+      (Moser.fourArea s) →
+  IsLeast (Set.ofPred (fun (b : Real) => Moser.FitsArea s b)) (Moser.fourArea s) :=
+  _
+
+theorem Moser.sharp_profile (accepted : Moser.Verify.Verified) :
+  forall {S D : Real},
+  LT.lt (OfNat.ofNat 0) S → LE.le (OfNat.ofNat 0) D → LE.le (HMul.hMul Moser.R S)
+      (HMul.hMul Moser.C (HSub.hSub S D)) →
+  IsLeast
+    (Set.ofPred
+      (fun (B : Real) =>
+      forall (s : Nat → Real),
+      Moser.Ordered s → HasSum (fun (i : Nat) => HPow.hPow (s i) (OfNat.ofNat 2)) S
+          (SummationFilter.unconditional Nat) →
+      LE.le D (Moser.rayDistanceSq s S) → Moser.FitsArea s B))
+    (HMul.hMul Moser.C (HSub.hSub S D)) :=
+  _
+
+theorem Moser.two_widths :
+  forall {w x : Real} {l b : List Real} {v : Real},
+  Moser.Duo b w v → Moser.Desc (List.cons x l) → Moser.NN (List.cons x l) → LE.le
+      (HMul.hMul (OfNat.ofNat 4) x) w →
+  LE.le (HMul.hMul (HMul.hMul Moser.η w) (HAdd.hAdd v x))
+      (HAdd.hAdd (HMul.hMul Moser.R (Moser.area b)) (HPow.hPow x (OfNat.ofNat 2))) →
+  Exists
+    (fun (W : Real) =>
+    Exists
+      (fun (H : Real) =>
+      And (Moser.Duo (HAppend.hAppend b (List.cons x l)) W H)
+        (LE.le (HMul.hMul W H)
+          (HMul.hMul Moser.R (Moser.area (HAppend.hAppend b (List.cons x l))))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 17597 declarations with no errors
+Checking the export with the Lean kernel
+Lean default kernel accepts the solution
+Checking the export with leanchecker-paranoid
+Lean default kernel accepts the solution
+Checking the export with lean4lean
+checked 16377 declarations
+Checking the export with con-leche
+con-leche: stats: phases: parse 0.1s (index 0.0s), check 0.6s
+con-leche: stats: check pool: 0.696s wall, 18 workers, 16381 records, busy 9.380s (74.7%); tail 0.213s after the last start, 18 busy then, 0.698s worker-time in it (18.2%)
+con-leche: stats: slowest checks: 0.333s theorem Moser.near_data (#15482); 0.194s theorem Moser.second_tariff (#15514); 0.116s theorem Moser.example_ordered._proof_1_1 (#15949); 0.106s theorem _private.Moser.Four.0.Moser.squareB (#15467); 0.101s theorem Moser.critical_packs_tight (#15361)
+con-leche: accepted 16380 declarations (--verified)
+Checking the export with con-ron
+con-ron: accepted 16380 declarations (--verified)
+All six checks passed.

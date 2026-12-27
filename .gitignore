@@ -1,0 +1,17 @@
+# Working copies and reference material for local editing
+/.build/
+/build/
+/archive/
+/context/
+/CLAUDE.md
+.DS_Store
+__pycache__/
+*.pyc
+
+# Optional local verification builds
+/verification/expand
+/verification/check
+/verification/lean/.lake/
+/verification/lean/replay-build/
+/verification/lean/kernel/proof.*/
+/verification/lean/kernel-build.log

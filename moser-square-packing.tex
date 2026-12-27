@@ -1,0 +1,2224 @@
+\documentclass[mnsc,nonblindrev]{informs3}
+
+\OneAndAHalfSpacedXI
+
+\let\proof\relax
+\let\endproof\relax
+\let\theoremstyle\relax
+\usepackage[utf8]{inputenc}
+
+% Use the native six-point Computer Modern script fonts in ten-point notes.
+\DeclareMathSizes{10}{10}{6}{5}
+\DeclareFontShape{OT1}{cmr}{bx}{sc}{<->ssub * cmr/bx/n}{}
+\ifdefined\pdfgentounicode
+  \input glyphtounicode
+  \pdfgentounicode=1
+\fi
+\usepackage{amssymb,amsmath,amsthm,amsbsy}
+
+\makeatletter
+\gdef\th@TH{%
+  \def\theorem@headerfont{\normalfont\TheoremHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\TheoremTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {\bfseries(##3)}.\fi]}%
+}
+\gdef\th@EX{%
+  \def\theorem@headerfont{\normalfont\ExampleHeaderFont}%
+  \thm@preskip=6pt plus 3pt minus 2pt\relax
+  \thm@postskip=6pt plus 3pt minus 2pt\relax
+  \if@MOOR\labelsep1em\else\labelsep0.5em\fi
+  \def\@begintheorem##1##2[##3]{\normalfont\ExampleTextFont
+    \def\@tempa{##3}%
+    \item[\if@OPRE\else\hspace*{1em}\fi\hskip\labelsep
+      \theorem@headerfont ##1\ ##2%
+      \ifx\@tempa\@empty .\else\ {(##3)}.\fi]}%
+}
+\makeatother
+
+\usepackage{mathtools}
+\usepackage{natbib}
+\bibpunct[, ]{(}{)}{,}{a}{}{,}%
+\def\bibfont{\small}%
+\def\bibsep{\smallskipamount}%
+\def\bibhang{24pt}%
+\def\newblock{\ }%
+\def\BIBand{and}%
+
+\EquationsNumberedThrough
+\MANUSCRIPTNO{}
+
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+
+\usetikzlibrary{arrows.meta,positioning,calc,patterns,decorations.pathreplacing}
+\definecolor{navy}{RGB}{26,71,131}
+\definecolor{rust}{RGB}{166,64,22}
+\definecolor{teal}{RGB}{0,105,94}
+
+\hypersetup{
+  bookmarksnumbered=true,
+  colorlinks=true,
+  linkcolor={red!50!black},
+  citecolor={blue!50!black},
+  urlcolor={blue!50!black},
+  pdftitle={A Solution to Moser’s Square Packing Problem},
+  pdfauthor={Jerry Anunrojwong},
+  pdfsubject={An exact area bound for axis-parallel squares},
+  pdfkeywords={Moser's square packing problem, discrete geometry, shelf packing, stability}
+}
+\urlstyle{same}
+
+\allowdisplaybreaks[1]
+
+\theoremstyle{TH}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{EX}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+
+% informs3 leaves little room for floats at this spacing.
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\floatpagefraction}{.78}
+\renewcommand{\textfraction}{.1}
+
+% Heading and code spacing within the article.
+\newcommand{\proofhead}[1]{\par\addvspace{2pt}\noindent\textit{#1}\enspace\ignorespaces}
+\BeforeBeginEnvironment{verbatim}{\par\smallskip\begingroup\SingleSpacedXI\small}
+\AfterEndEnvironment{verbatim}{\endgroup\par\smallskip}
+% Figures, cross-references and notation.
+\colorlet{ink}{navy!75!black}
+\colorlet{lake}{teal}
+\colorlet{steel}{black!70}
+\colorlet{sky}{navy!10}
+\colorlet{mint}{teal!16}
+\colorlet{ochre}{rust}
+\colorlet{saffron}{rust!10!white}
+\newcommand{\fignote}[1]{\par\smallskip\begin{minipage}{\textwidth}\footnotesize
+  \emph{Note.} #1\end{minipage}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{proposition}{proposition}{propositions}
+\Crefname{proposition}{Proposition}{Propositions}
+\emergencystretch=1em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\sides}{\boldsymbol{s}}
+\newcommand{\Reg}{\mathcal G}
+\newcommand{\loc}{\tfrac65}
+\newcommand{\fboxone}[4]{%
+  \draw[ink,fill=sky,line width=.58pt] (#1,#2) rectangle ++(#3,#3)
+      node[midway,text=ink] {#4};}
+\newcommand{\fboxtwo}[4]{%
+  \draw[lake,fill=mint,line width=.58pt] (#1,#2) rectangle ++(#3,#3)
+      node[midway,text=lake] {#4};}
+\newcommand{\gapbox}[4]{%
+  \fill[saffron] (#1,#2) rectangle ++(#3,#4);
+  \draw[ochre,pattern=north east lines,pattern color=ochre!46,line width=.5pt]
+      (#1,#2) rectangle ++(#3,#4);}
+\newcommand{\outline}[2]{\draw[ink,line width=.83pt] (0,0) rectangle (#1,#2);}
+\newcommand{\dimx}[4]{\draw[steel,|-|,thin] (#1,#3)--(#2,#3)
+   node[fill=white,midway,inner sep=1.7pt,text=ink] {#4};}
+\newcommand{\dimy}[4]{\draw[steel,|-|,thin] (#3,#1)--(#3,#2)
+   node[fill=white,midway,inner sep=1.7pt,text=ink,rotate=90] {#4};}
+\newcommand{\cutline}[2]{\draw[rust,thick,dash pattern=on 3.8pt off 1.8pt]
+   (-2,#2)--({#1+2},#2);}
+\begin{document}
+\RUNAUTHOR{Anunrojwong}
+\RUNTITLE{Moser's Square Packing Problem}
+
+\TITLE{A Solution to Moser's Square Packing Problem}
+
+\ARTICLEAUTHORS{%
+\AUTHOR{Jerry Anunrojwong}
+\AFF{Yale School of Management, \EMAIL{jerry.anunrojwong@yale.edu}}
+}
+
+\ABSTRACT{%
+In 1966 Moser asked for the least area \(C\) such that every family of
+squares of total area one has an axis-parallel packing in some
+rectangle of area \(C\). We prove that \(C=(2+\sqrt3)/3\). The unique
+family requiring this much area is Novotn\'y's example,
+with one square of area \(1/2\) and three of area \(1/6\).
+The sharp bound follows from a stronger structural theorem.
+If the minimum enclosing area exceeds \(87/70\), removing all but
+the four largest squares leaves both the minimum area and the set
+of optimal width--height pairs unchanged. The reason is that two
+arrangements of these four squares share a gap large enough for all
+the others. Elsewhere the main step is to arrange at most 23 of the
+largest squares so that the rest, finite or infinite in number, can be
+packed in rows at one of two widths that differ by \(0.7\%\). An exact
+computer calculation, verified in Lean, provides such an arrangement
+whenever one is needed. We also obtain a sharp stability bound and a
+linear-time algorithm that packs within the sharp bound.}
+\KEYWORDS{square packing, discrete geometry, shelf packing, stability
+\endgraf\vskip5pt\noindent\textit{Lean formalization:}\enskip
+\url{https://github.com/jerryanunroj/moser-square-packing}}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+How large a rectangle do we need for a family of squares if we know only
+their total area? \citet{Moser} asked for the smallest number \(C\) such
+that every family of squares of total area one can be packed in some
+rectangle of area \(C\), and the question has been open since. The shape
+of the rectangle may depend on the squares, whose sides must be parallel
+to those of the rectangle. We require positive side lengths and disjoint
+interiors, but boundaries may touch.
+
+Some waste is unavoidable. Squares of sides \(2\) and \(1\) have total
+area \(5\), yet any rectangle holding both is at least \(2\) by \(3\).
+The worst family of two squares needs about \(1.207\) times its total
+area, the worst family of three about \(1.228\), and the worst family of
+four \((2+\sqrt3)/3\approx1.244\) \citep{Novotny,NovotnyFour}. These
+numbers cannot decrease when we allow more squares, and one might expect
+them to keep growing. We prove that they stop at four: no family, finite
+or infinite, is worse than Novotn\'y's four squares.
+
+The proof also gives a reason. Packing squares optimally is hard in
+general, and even deciding whether given squares fit into a larger square
+is NP-complete \citep{Leung}. But once a family is nearly as wasteful as
+Novotn\'y's, its four largest squares alone determine the minimum area,
+because all the others, even infinitely many, fit into space that these
+four leave free.
+
+In the sixty years since Moser's question, upper bounds valid for every
+family have come down slowly. \citet{Moon} proved \(2\),
+\citet{Kleitman1970,Kleitman1975} obtained
+\(\sqrt3<1.733\) and then \(4/\sqrt6<1.633\), and \citet{Novotny96} got
+below \(1.53\). Computer-assisted proofs lowered the bound to
+\(2867/2048<1.400\) \citep{Hougardy} and then below \(1.37\)
+\citep{Update,Ilhan}, and a recent preprint reports a bound below
+\(1.29\) \citep{Choi}. Our proof also uses a computer, for one finite step.
+
+\begin{theorem}\label{thm:sharp}
+The least area that always suffices, for finite or infinite families, is
+\[
+                      C=\frac{2+\sqrt3}{3}\approx1.24401694 .
+\]
+The only family of total area one requiring this much area has one
+square of area \(1/2\) and three of area \(1/6\).
+\end{theorem}
+
+That four squares are enough can be traced to two coincidences in
+Novotn\'y's example. When its sides are rescaled to \(\sqrt3,1,1,1\), the squares fit in
+a square of side \(1+\sqrt3\) and also in a rectangle of width \(2\) and height
+\(2+\sqrt3\) (\Cref{fig:two}). The two shapes have the same area,
+\[
+                  (1+\sqrt3)^2=2(2+\sqrt3)=6C .
+\]
+This tie explains the number \(\sqrt3\). A small change in the
+largest square makes one shape more wasteful and the other less so, and the
+better of the two is worst where they agree (\Cref{sec:project}).
+
+The second coincidence concerns the space left over. In each shape we can
+leave the same small rectangle empty, the hatched \emph{gap} in
+\Cref{fig:two}. The gap persists when the four sides change slightly, and
+it can hold more squares without increasing either enclosing area. Because the shapes tie, either may be the smaller one nearby,
+so it matters that both have the gap. Near the example, then, a few small squares add to the total area but not to
+the area we need, so they make the family less wasteful, not more.
+
+\subsection{The Role of the Four Largest Squares}
+Order the sides \(s_1\ge s_2\ge\cdots\), and pad finite lists with zeros,
+which we omit from the packing. We allow any total area
+\(S=\sum_i s_i^2\) with \(0<S<\infty\). Only finitely many sides
+exceed any positive threshold, so this ordering exists. Let \(M\)
+be the minimum enclosing area, which is attained, as we
+check at the end of \Cref{sec:shelves}. For the first four squares write
+\[
+  (a,b,c,d)=(s_1,s_2,s_3,s_4),\qquad
+  A=(a+b)(a+d),\qquad B=(a+b+c)(c+d).
+\]
+These products are the areas of the two rectangles in
+\Cref{fig:two} and also occur in the analysis of four and five squares by
+\citet[p.~201, \(A_7,A_6\)]{NovotnyFour}.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.11cm,y=1.11cm,font=\small]
+\def\sqthree{1.7320508}
+\begin{scope}
+  \fboxtwo{0}{0}{1}{\(b\)}
+  \fboxtwo{1}{0}{1}{\(c\)}
+  \gapbox{2}{0}{.7320508}{1}
+  \node[fill=saffron,text=ochre,inner sep=1pt] at (2.3660254,.5) {\(G\)};
+  \fboxone{0}{1}{\sqthree}{\(a\)}
+  \fboxone{\sqthree}{1}{1}{\(d\)}
+  \outline{2.7320508}{2.7320508}
+  \draw[ochre,thick,dashed] (-.1,1)--(2.8320508,1);
+  \dimx{0}{2.7320508}{-.29}{\(a+d\)}
+  \dimy{0}{2.7320508}{-.34}{\(a+b\)}
+  \node[anchor=south,text=ink] at (1.3660254,3.91) {Area \(A\)};
+\end{scope}
+\begin{scope}[shift={(5,0)}]
+  \fboxtwo{0}{0}{1}{\(b\)}
+  \gapbox{1}{0}{.7320508}{1}
+  \node[fill=saffron,text=ochre,inner sep=1pt] at (1.3660254,.5) {\(G\)};
+  \fboxone{0}{1}{\sqthree}{\(a\)}
+  \fboxone{0}{2.7320508}{1}{\(c\)}
+  \fboxone{1}{2.7320508}{1}{\(d\)}
+  \outline{2}{3.7320508}
+  \draw[ochre,thick,dashed] (-.1,1)--(2.1,1);
+  \dimx{0}{2}{-.29}{\(c+d\)}
+  \dimy{0}{3.7320508}{-.34}{\(a+b+c\)}
+  \node[anchor=south,text=ink] at (1,3.91) {Area \(B\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Two Optimal Rectangles for Novotn\'y's Four Squares}
+\label{fig:two}
+\fignote{The sides are \(a=\sqrt3\) and \(b=c=d=1\).
+The horizontal cut is at height \(b\). Both rectangles have a free
+strip of width \(G=a+d-b-c\) and height \(b\) below the cut.
+The hatching shows only the guaranteed space.}
+\end{figure}
+
+\begin{theorem}[Four-square bound]\label{thm:bound}
+Put \(F=\min\{A,B\}\) and \(R=87/70\approx1.24285714\). Then
+\begin{equation}\label{eq:bound}
+               F\ \le\ M\ \le\ \max\{F,RS\}\ \le\ CS .
+\end{equation}
+A packing of area at most \(\max\{F,RS\}\) can be made with columns
+below a horizontal cut and rows above it. If \(F\ge RS\), then \(M=F\).
+In that case the products attaining \(F\) give exactly the optimal
+dimensions, up to interchanging the axes.
+\end{theorem}
+
+A \emph{row} consists of squares placed side by side, aligned along
+their bottom edges, and its height is the largest side in it. A \emph{column}
+is a row turned through a right angle. Both are also called \emph{shelves}.
+Columns stand side by side below the cut, rows are stacked above it,
+and either part may be empty.
+The lower bound in \eqref{eq:bound} holds for \emph{all} packings.
+
+By \eqref{eq:bound}, \(M>RS\) if and only if \(F>RS\). In words, a family needs more than
+\(R\) times its total area only if its four largest squares alone need that
+much. If \(M>RS\) and we delete all but the four largest squares, keeping
+these at their original size, then neither the minimum area nor the set of
+optimal shapes changes. The shared gap
+explains why the smaller squares, even infinitely many, are free once
+\(F>RS\). The surprise is that \(M>RS\) forces \(F>RS\), so no family is this
+wasteful for any other reason. Given \(F\le
+M\le\max\{F,RS\}\), \Cref{thm:sharp} reduces to an inequality in four
+variables, \(F\le C(a^2+b^2+c^2+d^2)\), and its case of equality.
+
+The range in which this happens is narrow, since the interval from \(R\)
+to \(C\) has length about \(0.0012\). By \Cref{lem:projection}, a family
+with \(M>RS\) is close to Novotn\'y's example up to scale and has less
+than \(0.1\%\) of its area outside the four largest squares. For all
+other families \Cref{thm:bound} gives only \(F\le M\le RS\), and the four
+squares need not determine the optimum. For example, five unit squares give
+\(F=4\) but require at least their total area, \(5\). The value
+\(87/70\) is where two estimates in our proof balance
+(\Cref{sec:balance}), and we do not claim that it is the true threshold.
+
+\subsection{Outline of the Proof}
+The lower bound \(M\ge F\) is elementary, since four squares can be separated
+in only a few ways and each forces area at least \(A\) or at least
+\(B\) (\Cref{sec:lower}). The work lies in constructing packings of area
+at most \(\max\{F,RS\}\).
+
+The main strategic choice is to split the families in two. At
+Novotn\'y's example there is no room to spare. Near it \(F\) can exceed
+\(RS\), and whenever it does we find the exact optimum by hand. Everywhere else we aim only
+for area \(RS\). Since \(R<C\), the case of equality never arises there, and
+this slack makes a finite calculation possible.
+
+\paragraph{Near the example.}
+\Cref{sec:project} projects the four largest sides onto the ray through
+\((\sqrt3,1,1,1)\). This shows that \(F\) can approach \(CS\) only near
+that ray and only if the remaining squares have so little total area that
+they fit in the gap. \Cref{sec:space} extends this construction to a
+region defined by the seven largest sides. If just three columns of
+smaller squares fit in the gap, the rest can go in rows above without
+pushing the area past \(\max\{F,RS\}\).
+
+\paragraph{Why one width is not enough.}
+Elsewhere we arrange the first \(k\) squares individually and put the rest
+in rows, in decreasing order. Rows of small squares waste little, but intermediate sizes cause trouble.
+A long run of squares just too large
+to fit five to a row goes four to a row and costs almost \(5/4\) times its
+area. This is only about half a percent more than \(C\) allows, so a small
+change of width can help. \Cref{sec:width} compares two widths, one just
+\(0.7\%\) larger than the other. The larger one fits a fifth square of this
+size but can waste space elsewhere. We show that, for a suitable initial
+arrangement, the average of the two areas with weights \(6:1\) is at most
+\(RS\), so the smaller area is as well. The difficulty is that the two
+packings may start new rows at quite different squares. To compare their
+areas, we charge the cost of each new row to a block of squares
+and average the two charges for each square, which is what fixes \(R=87/70\).
+
+\paragraph{From infinitely many squares to 24 numbers.}
+The squares after the first \(k\) form an unknown and possibly infinite
+list, but the averaging argument handles all such lists at once. Averaged
+over the two widths, each later square is charged at most \(R\)
+times its area, and the remaining loss is bounded in
+terms of just one more side, \(s_{k+1}\). This gives a test that
+involves only \(s_1,\ldots,s_{k+1}\). If an arrangement passes, then for
+\emph{every} continuation one of the two widths gives a packing of area
+at most \(RS\), although which one can depend on the remaining squares
+(\Cref{sec:widths}).
+
+How far down the list must we look to find an arrangement that passes?
+\Cref{sec:certificate} shows that the first 24 sides suffice, with at
+most 23 squares arranged and the next side used in the test.
+This is the only computer-assisted step. It is a finite calculation
+with integers that covers all real side lengths, and the rest of the proof
+is by hand. We verified the calculation in Lean, together with
+\Cref{thm:sharp,thm:bound,thm:stability}. \Cref{sec:verification} lists
+what the formal proof does not cover.
+
+\paragraph{A guide to the difficulty.}
+The lower bound and the projection are short, and the argument near the
+example is elementary, although its constants leave little room. The less
+expected facts there are that the two optimal rectangles share a gap and
+that three columns in it are enough. The main difficulty lies away from
+the example, in the comparison of the two widths (\Cref{lem:continue})
+and in finite coverage (\Cref{lem:cover}). For the latter we have no
+short conceptual proof, but a reader willing to take it as given can stop at
+the end of \Cref{sec:width}, where both theorems are deduced from it.
+
+The difference between \(R\) and \(C\) gives an exact stability bound
+and allows us to pack unsorted input in linear time (\Cref{sec:cons}).
+\Cref{sec:rank}, which can be skipped, shows why our test can require the
+23 largest squares.
+
+\subsection{Related Work}
+\citet{Novotny96} already used rectangles whose dimensions depend on the
+largest squares. \citet{Hougardy} combined a search over the large squares
+with a shelf estimate for the rest and also obtained a linear-time
+algorithm at his bound. \citet{Choi} follows the same general plan. Such
+proofs divide the possible sizes of the large squares into cases, and the
+number of cases grows quickly as the target decreases. Choi uses about
+\(2.5\) million for \(1.29\). Two steps let us reach the sharp constant:
+we treat the families near Novotn\'y's example exactly, and we compare two
+widths, which avoids the factor
+\(5/4\) described above.
+
+We use Choi's count of the squares that force a new shelf,
+together with the shelf estimate of \citet{MeirMoser}. We also follow
+Choi in using the failure of one layout as information for the next, and
+in our proof each failure yields linear inequalities that we can add with
+integer weights.
+
+\citet{NovotnyFour} proved the sharp bound for up to five squares
+and \citet{Platz} for up to eleven \citep[see][]{Neuwohner}.
+\citet{Neuwohner} reduced Moser's problem to families of a bounded
+size. Both Platz and Neuwohner exploit unused space around the
+larger squares. Our reduction to 24 sides is of a different kind, since
+it seeks an arrangement of the largest squares that can be completed
+for every continuation.
+
+\citet{Kazanskiy} state a result with the same constant for finite
+families of at least five squares. According to \citet[Section~9]{Choi},
+their paper shows that no smaller area suffices for any fixed number
+\(n\ge5\) of squares, but does not prove that this area always suffices.
+
+% --------------------------------------------------------------------------
+\section{What the Four Largest Squares Force}\label{sec:four}
+We prove two inequalities about the four largest squares. The first,
+\(F\le M\), holds for every packing. The second, \(F\le CS\), comes with
+a loss term that measures how far \(F\) must drop below \(CS\) away from
+Novotn\'y's example.  The harder
+question, how to pack all the squares in area \(\max\{F,RS\}\), starts
+in \Cref{sec:space}.
+
+\subsection{A Lower Bound for Every Packing}\label{sec:lower}
+The lower bound covers all packings, not just those made of rows and
+columns. \citet{NovotnyFour} used the areas \(A\) and \(B\) as upper bounds
+for four squares. Here we need the smaller of them as a lower bound for
+every packing. The proof uses only that two squares in a packing are
+separated along at least one axis.
+
+Consider the four largest squares and ask what lies beside the largest
+one across the shorter dimension of the rectangle. If another of the four
+fits there, that dimension is at least \(a+d\), the longer one is at least
+\(a+b\), and we get \(A\). If not, the largest square has a strip of
+height \(a\) to itself, like the middle row on the right of
+\Cref{fig:two}. Removing it leaves just three squares, which in the main
+case leads to \(B\).
+
+\begin{lemma}\label{lem:lower}
+Every packing has enclosing area at least \(F\).
+If \(a>b\) and \(c>0\), an enclosing rectangle of area \(F\) must have the
+dimensions of one of the minimizing products \(A,B\), up to a rotation.
+\end{lemma}
+\begin{proof}
+Let \(w\le h\) be the dimensions of any enclosing rectangle. Clearly
+\(w\ge a\), and \(h\ge a+b\) because the two largest squares must be
+separated along at least one axis. If \(w\ge a+d\), then \(wh\ge A\).
+Otherwise each of the other three squares is separated vertically
+from the largest. Delete the horizontal strip occupied by the largest
+square and join the two remaining parts. The other three still form a packing in a
+\(w\)-by-\(h'\) rectangle with \(h'=h-a\). Separating \(b\) and \(c\)
+requires \(\max\{w,h'\}\ge b+c\).
+
+If both \(w\) and \(h'\) are at least \(c+d\), then
+\[
+  wh=aw+wh'\ \ge\ a(c+d)+(b+c)(c+d)=B .
+\]
+If one dimension is smaller, even the two smallest of the three cannot
+be separated in that direction. All three must therefore be separated
+in the other direction. The two possibilities give
+\begin{align*}
+ w<c+d &\quad\Longrightarrow\quad
+ wh\ge a(a+b+c+d)=A+ac-bd\ge A,\\
+ h'<c+d &\quad\Longrightarrow\quad
+ wh\ge (a+b)(b+c+d)=B+ab+b^2-c^2-cd\ge B .
+\end{align*}
+This proves \(M\ge F\). With fewer than four squares \(d=0\), and
+the case \(w\ge a+d\) always applies.
+
+Now suppose that \(a>b\), \(c>0\) and \(wh=F\). Then \(ac>bd\) and
+\(ab+b^2>2b^2\ge c^2+cd\), so the last two cases give strict
+inequalities and cannot occur. If \(w\ge a+d\), equality with
+\(h\ge a+b\) forces the first of the shapes
+\begin{equation}\label{eq:shapes}
+        (w,h)=(a+d,a+b)
+        \qquad\text{or}\qquad
+        (w,h)=(c+d,a+b+c).
+\end{equation}
+Otherwise equality in the bound for \(aw+wh'\) requires \(w=c+d\) and
+\(h'=b+c\), which is the second shape. In particular, both rectangles
+in \Cref{fig:two} are optimal.
+\end{proof}
+
+\subsection{A Common Upper Bound by Projection}\label{sec:project}
+A one-parameter family of examples shows where the constant comes from.
+
+\medskip
+\begin{center}
+\begin{minipage}[c]{.33\linewidth}\centering
+\begin{tikzpicture}[x=1.62cm,y=4.3cm,font=\scriptsize]
+  \draw[steel,thin,-{Latex[length=1.5mm]}] (1,.8)--(3.22,.8) node[anchor=north,inner sep=3pt] {\(t\)};
+  \draw[steel,thin] (1,.8)--(1,1.53);
+  \draw[steel,thin,densely dotted] (1,1.2440169)--(1.7320508,1.2440169)--(1.7320508,.8);
+  \foreach \y/\l in {1/{1},1.2440169/{C},1.5/{\frac32}}
+    \draw[steel,thin] (1,\y)--(.97,\y) node[anchor=east,inner sep=2pt,text=ink] {\(\l\)};
+  \foreach \x/\l in {1/{1},1.7320508/{\sqrt3},3/{3}}
+    \draw[steel,thin] (\x,.8)--(\x,.788) node[anchor=north,inner sep=2pt,text=ink] {\(\l\)};
+  \draw[ink,line width=.8pt] plot[domain=1:3,samples=60] (\x,{(\x+1)*(\x+1)/(\x*\x+3)});
+  \draw[lake,line width=.8pt] plot[domain=1:3,samples=60] (\x,{2*(\x+2)/(\x*\x+3)});
+  \fill[rust] (1.7320508,1.2440169) circle[radius=1.5pt];
+  \node[text=ink,anchor=south] at (2.68,1.335) {\(A/S\)};
+  \node[text=lake,anchor=west] at (2.62,.945) {\(B/S\)};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}
+For sides \(t,1,1,1\) with \(t\ge1\) we have
+\[
+   A=(t+1)^2,\quad B=2(t+2),\quad S=t^2+3 .
+\]
+As \(t\) grows, \(B/S\) falls from \(3/2\), while \(A/S\) rises from
+\(1\) to \(4/3\) at \(t=3\). Each ratio alone can exceed \(C\).
+The smaller of the two is largest where the curves cross. There
+\((t+1)^2=2(t+2)\), so \(t=\sqrt3\), and both ratios equal \(C\).
+\end{minipage}
+\end{center}
+\medskip
+
+We now show that no other input gives a larger ratio \(F/S\).
+Rescaling does not change this ratio, so we measure an input by its
+distance to the ray through Novotn\'y's sides.
+
+Write \(\sigma=\sqrt3\), \(v=(\sigma,1,1,1)\) and \(q=(a,b,c,d)\).
+Let \(Q=\|q\|^2\) and \(T=S-Q\) be the areas of the first four squares
+and of the remaining squares, respectively. The projection of \(q\)
+onto the line through \(v\) is \(pv\), where
+\[
+       p=\frac{\sigma a+b+c+d}{6},\qquad
+       D=\|q-pv\|^2=Q-6p^2 .
+\]
+In particular \(\Delta=D+T=S-6p^2\) is the squared distance of the
+\emph{whole} side sequence to the ray through \((v,0,0,\ldots)\).
+
+\begin{lemma}\label{lem:projection}
+We have \(F\le 6Cp^2=C(S-\Delta)\), with equality if and only if \(q=pv\).
+\end{lemma}
+
+Since \(\sqrt A\) and \(\sqrt B\) are geometric means of linear forms,
+the arithmetic--geometric mean inequality bounds each by a linear form
+that touches it at \(v\). As \(F\) is the smaller product, any weighted
+average of the two forms bounds \(\sqrt F\). The only real choice is the
+weights, and the picture above dictates them. At the crossing \(B/S\)
+falls exactly twice as fast as \(A/S\) rises, so the slopes cancel only
+if \(A\) gets twice the weight of \(B\). The average is then a multiple of
+\(p\), up to a term of known sign.
+
+\begin{proof}
+At \(q=v\) both factors of \(A\) equal \(1+\sigma\). The factors
+\(2+\sigma\) and \(2\) of \(B\) become \(1+\sigma\) when multiplied by
+\(\sigma-1\) and its reciprocal \((\sigma+1)/2\), respectively. The
+arithmetic--geometric mean inequality therefore gives
+\begin{align*}
+ \sqrt A &\le U_A=\tfrac12\big((a+b)+(a+d)\big),\\
+ \sqrt B &\le U_B=\tfrac12\big((\sigma-1)(a+b+c)
+                           +\tfrac{\sigma+1}{2}(c+d)\big).
+\end{align*}
+Taking weights \(2:1\), collecting terms and using \(c\ge d\), we find
+\begin{equation}\label{eq:projection}
+ \sqrt F\ \le\ \frac{2U_A+U_B}{3}
+    =(1+\sigma)p-\frac{3-\sigma}{12}(c-d)
+    \ \le\ (1+\sigma)p .
+\end{equation}
+Now \((1+\sigma)^2=6C\), which proves the bound. Equality requires
+equality in both arithmetic--geometric mean inequalities. The first
+gives \(b=d\), hence \(b=c=d\), and the second then gives \(a=\sigma b\).
+Conversely these proportions give equality throughout.
+\end{proof}
+
+Thus \(F\le CS\), with equality only for Novotn\'y's four squares up
+to scale. The loss term \(C\Delta\) tells us when to aim for \(F\) itself.
+If \(F\ge RS\), then \(\Delta\le(1-R/C)S<S/1000\), so \(D\) and \(T\) are
+both tiny. A small \(D\) preserves most of the gap, and a small \(T\)
+leaves little area to put into it. \Cref{sec:space} uses
+this to fit all the remaining squares. In \Cref{sec:cons} the same loss
+term gives the exact stability bound.
+
+% --------------------------------------------------------------------------
+\section{Packing into the Space Left by Four Squares}\label{sec:space}
+
+Both rectangles in \Cref{fig:two} leave the same gap, of width
+\(G\) and height \(b\). We can therefore pack smaller squares into it
+without knowing which rectangle has the smaller area. We refer to the
+squares after the first four as the \emph{tail}. Their total area is \(T\).
+
+If the tail fits in the gap, the enclosing area remains \(F\), which is
+optimal by \Cref{lem:lower}. Otherwise the first square left over starts
+a new row above the rectangle. This row spans the full width, no matter
+how small the square is. \Cref{lem:three} shows that if three columns fit
+in the gap, the tail still adds at most \(\loc T\). The resulting area
+\(F+\loc T\) is good enough unless it exceeds \(RS\), and there
+\Cref{lem:local} takes over. If \(F+\loc T\ge RS\), the input is so close
+to Novotn\'y's example that the entire tail fits in the gap, and the same
+construction stops at area \(F\). Together the two lemmas give
+\(M\le\max\{F,RS\}\) on a region \(\Reg\). The estimates are elementary. The
+delicate point is that the two lemmas must meet.
+
+The region \(\Reg\) is defined by two inequalities on the seven largest sides,
+\begin{equation}\label{eq:region}
+                c+d\ge a,\qquad G:=a+d-b-c\ge s_5+s_6+s_7 .
+\end{equation}
+The first lets the largest square fit in the second rectangle, whose
+width is \(c+d\). It also gives \(a\le2b\), which limits the width of the
+rectangles relative to the height of the gap. The second makes room for
+three columns, whose largest squares have sides at most \(s_5,s_6,s_7\),
+respectively.
+
+Both arrangements in \Cref{fig:two} are feasible on \(\Reg\). In the first,
+\(b,c\) occupy the bottom band and \(a,d\) form a row above it. The free
+width in the bottom band is \(G\). In the second, \(b\) alone occupies the
+bottom band, \(a\) forms the next row, and \(c,d\) form the last row. The
+free width is \(c+d-b=G+2c-a\ge G\). Thus \emph{either} choice leaves the
+\(G\)-by-\(b\) gap.
+
+\subsection{Successive Shelves}\label{sec:shelves}
+We will use the same rule twice, first for columns of height \(b\)
+in the gap and then for rows spanning the full width.
+We describe it for rows of width \(L\). Take the squares in
+nonincreasing order, adding each to the current row if it fits.
+Otherwise start a new row immediately above it. We call the first
+square of a row its \emph{leader}. Its side is the height of the row.
+
+The idea is standard. Each new row is paid for by the squares that forced
+it, those after the previous leader through the new one (\Cref{fig:block}).
+None of them is smaller than the new leader, and together they nearly fill a
+row when the previous leader is small. So their area is close to that of the
+new row, or larger. We also record a count, \(|I|\ge m\) below, that is
+needed only in \Cref{sec:width}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.34cm,y=1.34cm,font=\small]
+  \fboxone{0}{0}{.98}{\(\alpha\)}
+  \fboxtwo{.98}{0}{.94}{}
+  \fboxtwo{1.92}{0}{.90}{}
+  \fboxtwo{2.82}{0}{.85}{}
+  \fboxtwo{3.67}{0}{.80}{}
+  \fboxtwo{0}{.98}{.74}{\(z\)}
+  \fboxone{.74}{.98}{.70}{}
+  \fboxone{1.44}{.98}{.62}{}
+  \fboxone{2.06}{.98}{.58}{}
+  \fboxone{2.64}{.98}{.55}{}
+  \fboxone{3.19}{.98}{.50}{}
+  \fboxone{3.69}{.98}{.49}{}
+  \fboxone{4.18}{.98}{.47}{}
+  \draw[ink,line width=.76pt] (0,1.72)--(0,0)--(4.97,0)--(4.97,1.72);
+  \draw[ink,thin] (0,.98)--(4.97,.98);
+  \draw[densely dashed,rust,thick] (4.47,0) rectangle ++(.74,.74) node[midway] {\(z\)};
+  \dimx{0}{4.97}{-.25}{\(L\)}
+  \draw[-{Latex[length=1.8mm]},rust] (5.79,.36)--(5.26,.36);
+  \node[text=rust,anchor=west] at (5.79,.36) {\(z\) does not fit};
+  \draw[-{Latex[length=1.8mm]},teal] (-.98,1.34)--(-.08,1.34);
+  \node[text=teal,anchor=east] at (-.98,1.34) {Next leader};
+\end{tikzpicture}
+\caption{The Block Associated with a New Row}
+\label{fig:block}
+\fignote{The block consists of the four squares to the right of \(\alpha\)
+and the square \(z\) that starts the next row. Their combined side
+length exceeds \(L-\alpha\). The dashed outline shows the attempted
+placement of \(z\) in the first row.}
+\end{figure}
+
+\begin{lemma}[Shelf transitions]\label{lem:shelf}
+Let \(\alpha,z\) be consecutive leaders, and let \(I\) consist of the
+squares strictly after \(\alpha\) through \(z\), including \(z\).
+For any positive integer \(m\),
+\begin{equation}\label{eq:block}
+  z\le u\le\alpha\quad(u\in I),\qquad
+  \sum_{u\in I}u>L-\alpha,\qquad
+  m\alpha\le L\ \Longrightarrow\ |I|\ge m.
+\end{equation}
+If the first side is \(x<L\), the total square area is \(E<\infty\),
+and the rows have total height \(h\), then
+\begin{equation}\label{eq:shelf}
+                     (L-x)(h-x)\le E-x^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We use \(u\in I\) for the side of a square in the block, counting
+repetitions. The middle inequality of \eqref{eq:block} holds because
+\(z\) did not fit in the preceding row. Fewer than
+\(m\) sides could have total length at most
+\((m-1)\alpha\le L-\alpha\) if \(m\alpha\le L\).
+This is the transition count used by \citet[Lemma~2.1]{Choi}.
+
+These blocks are disjoint. Each excludes the leader of the old row
+and includes the leader of the new one. Thus
+\[
+                  \sum_{u\in I}u^2\ge z\sum_{u\in I}u\ge z(L-x).
+\]
+Sum over the new rows to obtain \eqref{eq:shelf}, the two-dimensional
+shelf bound of \citet{MeirMoser}. For an infinite sequence, the same
+bound holds for every finite partial sum of row heights. Their limit
+is finite since \(x<L\). If a row contains infinitely many squares,
+it is the last row, and the partial widths in that row are bounded by \(L\).
+\end{proof}
+
+The minimum enclosing area \(M\) exists by compactness \citep{Martin}.
+\Cref{lem:shelf} with \(L=2s_1\) gives a packing of finite area.
+Fix the lower left corner at the origin. In a minimizing sequence
+the areas are bounded and both dimensions are at least \(s_1>0\),
+so both dimensions are bounded. A diagonal subsequence makes both
+dimensions and all coordinates converge. Containment and separation
+are closed conditions, so the limit is a packing of area \(M\).
+
+We will use \eqref{eq:shelf} in two ways. It says that the rows after
+the first take up at most \(L/(L-x)\) times the area of the squares after
+the first. It also says that squares can overflow a given space only if
+their total area is large. We begin with the second.
+
+\subsection{When the Entire Tail Fits}\label{sec:exact}
+To see why the entire tail should fit when \(F+\loc T\ge RS\), consider
+first the case \(q=pv\). Then \(F=6Cp^2\) and \(S=6p^2+T\), so the condition
+says
+\[
+   \left(R-\tfrac65\right)T\le6(C-R)p^2,
+   \qquad\text{or}\qquad T\le140(C-R)p^2\approx0.162\,p^2 .
+\]
+The gap measures \((\sigma-1)p\approx0.732p\) by \(p\). By
+\eqref{eq:shelf}, a tail with largest side \(x\) can overflow it only if
+\[
+   T\ \ge\ x^2+(p-x)\big((\sigma-1)p-x\big)\ \ge\ 0.357\,p^2 ,
+\]
+more than twice what the condition allows. If \(q\ne pv\), the gap may be
+smaller, but the condition also limits the perturbation to
+\(\sqrt D<0.08p\). The proof below includes both effects.
+
+It matters that the rate \(6/5\) is less than \(R\). At rate \(R\)
+the tail would cancel and could have any size. The two rates differ by only
+\(3/70\), so the lemma must allow fairly large tails.
+
+\begin{lemma}[Local exactness]\label{lem:local}
+If \(F+\loc T\ge RS\), the input belongs to \(\Reg\) and both
+rectangles in \eqref{eq:shapes} accommodate all the squares.
+In particular, \(M=F\), and the products attaining \(F\) give all
+optimal dimensions up to rotation.
+\end{lemma}
+\begin{proof}
+We bound \(D\) and \(T\), check \eqref{eq:region}, and then pack the tail.
+Since \(R-6/5=3/70\), the hypothesis and \Cref{lem:projection} give
+\[
+       R(6p^2+D)+\tfrac3{70}T
+       =RQ+\tfrac3{70}T\le F\le 6Cp^2 .
+\]
+The small difference between \(C\) and \(R\) now matters. Squaring
+shows that \(121/70<\sqrt3<97/56\), so
+\(0<C-R<1/840\). It follows that
+\begin{equation}\label{eq:near}
+ RD+\tfrac3{70}T\le6(C-R)p^2<p^2/140,\qquad
+ \sqrt D<p/12,\qquad T<p^2/6 .
+\end{equation}
+Each of \(b,c,d\) is within \(p/12\) of \(p\), and \(a\) is within
+\(p/12\) of \(\sigma p\). In particular \(a>b\), \(c>0\), \(b>5p/6\),
+and \(c+d-a>(2-\sigma-1/4)p>0\).
+The coefficient vector of \(G\) has norm \(2\), so
+\(G\ge(\sigma-1)p-2\sqrt D>p/2\).
+We must compare this with the three largest sides of the tail.
+Write \(2\sqrt D=(2/\sqrt R)\sqrt{RD}\) and
+\(s_i=\sqrt{70/3}\,\sqrt{3/70}\,s_i\) for \(i=5,6,7\). Since
+\(s_5^2+s_6^2+s_7^2\le T\), Cauchy--Schwarz and \eqref{eq:near} give
+\[
+   2\sqrt D+s_5+s_6+s_7
+    \le\sqrt{4/R+70}\,\sqrt{RD+\tfrac3{70}T}
+    <\sqrt{74/140}\,p<(\sigma-1)p ,
+\]
+where the last step uses \(\sigma-1>51/70\).
+Hence \(G>s_5+s_6+s_7\), proving membership in \(\Reg\).
+
+For a nonempty tail let \(x=s_5\). We have \(x\le\sqrt T<p/2\).
+Pack the tail in columns of height \(b\). If their combined width
+exceeded \(G\), \eqref{eq:shelf} with the axes exchanged would give
+\[
+     T\ \ge\ x^2+(5p/6-x)(p/2-x)
+       =2(x-p/3)^2+7p^2/36>p^2/6 .
+\]
+This contradicts \eqref{eq:near}. Both rectangles therefore work,
+and optimality follows from \Cref{lem:lower}.
+\end{proof}
+
+The delicate step in the proof is not the fit in the gap but the bound
+\(s_5+s_6+s_7<G\). For \(q=pv\) the
+hypothesis allows a tail of three squares of side about \(0.2326p\). Their
+total width is \(0.698p\), while \(G\approx0.732p\). This leaves little room
+to lower \(R\). With \(R=1.2427\) in place of \(87/70\approx1.24286\), the
+hypothesis would allow three squares of side \(0.248p\), which are too wide
+for the gap side by side, and the input would lie outside \(\Reg\). Yet
+\(87/70\) comes from a separate calculation in \Cref{sec:balance}.
+
+\subsection{When Three Columns Fit}\label{sec:three}
+On the rest of \(\Reg\) the tail may overflow the gap. In \Cref{fig:three}
+the first square that does not fit has area only \(4\) but starts a row of
+area \(54\). It cannot pay for the row alone, but together with the 15
+squares in the gap it has area \(64\). In general we charge the first new
+row to the whole tail through the square that starts it, even if the row
+contains just that square. Later rows are covered by \eqref{eq:shelf}.
+
+Three columns are what this accounting needs. Let \(t\) be the side of the
+square that starts the row, and let \(W\) be the width of the rectangle,
+which is at most \(2.8b\). A full column of height \(b\) has area at least
+\(t(b-t)\). With only two columns, the estimate below would let the row cost
+about \(1.87\) per unit of area, far more than \(C\). With three, the rate
+drops to exactly \(6/5\). Requiring a fourth would shrink \(\Reg\) and leave
+more inputs for \Cref{sec:width}.
+
+\begin{lemma}\label{lem:three}
+On \(\Reg\) there is a packing of area at most \(F+\loc T\).
+\end{lemma}
+\begin{proof}
+Choose the smaller of the two rectangles in \Cref{fig:two} and denote
+its width by \(W\). We first record the useful bounds
+\begin{equation}\label{eq:sizes}
+              G\le a-b\le a/2\le b,\qquad a\le W\le 14b/5 .
+\end{equation}
+The first chain follows from \(d\le c\) and \(0<a\le c+d\le2b\).
+For \(B\) the width is \(c+d\le2b\). If we use \(A\), then \(A\le B\)
+implies
+\[
+         a^2-b^2\le (a-c)(a+b)\le c(c+d)\le2b^2 ,
+\]
+so \(W=a+d\le(1+\sqrt3)b<14b/5\).
+
+Fill the gap with decreasing columns of height \(b\).
+The first three columns fit if there are that many. If the
+whole tail fits in the gap, we are done. Otherwise let \(t\) be the side that
+would start the first column that does not fit. Start a
+row of width \(W\) with \(t\) above the original rectangle, and
+continue in rows.
+
+Let \(E_0\) be the total area of the tail through \(t\), including the
+square of side \(t\) itself. For each of the first three columns let \(u\)
+be the side that did not fit. The occupied height of the column exceeds
+\(b-u\), and every side in it is at least \(u\). Hence the column has area
+at least \(u(b-u)\). Since \(t\le u\le s_6\le G/2\le b/2\) and \(y(b-y)\)
+increases on \([0,b/2]\), this is at least \(t(b-t)\). Also \(3t\le
+s_5+s_6+s_7\le G\le b\). Consequently
+\begin{equation}\label{eq:three}
+   E_0\ \ge\ 3t(b-t)+t^2=(3b-2t)t
+         \ \ge\ \tfrac73 bt\ \ge\ \tfrac56 Wt .
+\end{equation}
+This pays for the first added row, of area \(Wt\). All later rows
+together cost at most \(W(T-E_0)/(W-t)\) by \eqref{eq:shelf}.
+Since \(6t\le2G\le a\le W\), the entire increase in area is at most
+\[
+       Wt+\frac{W}{W-t}(T-E_0)
+       \ \le\ \frac65 E_0+\frac65(T-E_0)=\frac65 T .\qedhere
+\]
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.127cm,y=.127cm,font=\small]
+  \fboxtwo{0}{0}{10}{\(10\)}
+  \fboxtwo{10}{0}{10}{\(10\)}
+  \fboxone{0}{10}{17}{\(17\)}
+  \fboxone{17}{10}{10}{\(10\)}
+  \foreach \i in {20,22,24}
+    \foreach \j in {0,2,4,6,8}
+      \draw[rust,fill=saffron,line width=.46pt] (\i,\j) rectangle ++(2,2);
+  \foreach \i in {2,4,...,16}
+      \draw[navy,fill=sky,line width=.46pt] (\i,27) rectangle ++(2,2);
+  \filldraw[rust] (0,27) rectangle ++(2,2);
+  \outline{27}{27}
+  \draw[ink,line width=.8pt] (0,27)--(0,29)--(27,29)--(27,27);
+  \draw[rust,thick,dashed] (-1,10)--(28,10);
+  \dimx{0}{27}{-3}{\(W=27\)}
+  \dimy{0}{27}{-3}{\(27\)}
+  \draw[-{Latex[length=1.8mm]},rust] (-9,28)--(-.45,28);
+  \node[anchor=east,text=rust] at (-9,28) {First square \(t\)};
+  \draw[-{Latex[length=1.8mm]},rust] (35,5)--(26.2,5);
+  \node[anchor=west,text=rust] at (35,5) {Three columns};
+  \draw[-{Latex[length=1.8mm]},navy] (35,28)--(18.5,28);
+  \node[anchor=west,text=navy] at (35,28) {New row};
+\end{tikzpicture}
+\caption{Starting a Full-Width Row After Three Columns}
+\label{fig:three}
+\fignote{The first four sides are \(17,10,10,10\), followed by
+24 sides of length \(2\). The first 15 small squares fit in the
+\(7\)-by-\(10\) space. The next square starts the top row.
+Here \(E_0=16\cdot 2^2=64\) and the added row costs \(27\cdot 2=54\).}
+\end{figure}
+
+This settles \(\Reg\). Outside it we know \(F<RS\) by \Cref{lem:local}, so
+the lower bound \(F\) does not rule out area \(RS\). But the gap may be too
+small to help, or the second rectangle may not be available. Our
+remaining task is to achieve \(RS\) in another way, whatever
+the tail looks like.
+
+% --------------------------------------------------------------------------
+\section{A Test That Works for Every Continuation}\label{sec:width}
+
+Outside \(\Reg\) we place
+the first few squares individually and the rest in decreasing rows.
+The difficulty is that the rest is an arbitrary list, possibly
+infinite, while a finite calculation can use only finitely many sides.
+We therefore look for a condition on the first few squares, the
+\emph{prefix}, and the side of just \emph{one} more that guarantees
+area at most \(RS\) for every \emph{continuation}, or list of later squares.
+
+How can one side control an infinite list? The list is sorted, and
+\eqref{eq:shelf} is already a result of this kind. If the first remaining
+side is \(x\) and the rows have width at least \(4x\), then the rows after
+the first cost at most \(4/3\) of the area of the squares after \(x\),
+whatever these are. This rate is too high, so we will pack these squares at two
+widths, \(W\) and \(1.007W\), and average the two areas with weights
+\(6:1\). The average brings the rate down to \(R\), for an extra loss of at
+most \((R-1)x^2\), and the condition then has to cover only the prefix, one new
+row and this loss.
+
+\subsection{The Prefix Test}\label{sec:test}
+A \emph{plan} for a prefix of length \(k\) partitions its squares into
+columns below a horizontal cut and rows above it. Both directions are
+needed, since rows alone do not always reach area \(CS\)
+(\Cref{sec:example}). Let \(w\) be the larger
+of the total width of the columns and the length of the longest row, and let
+\(H\) be the height of the tallest column plus the total height of the
+rows. Write
+\[
+    Q_k=\sum_{i=1}^k s_i^2,\qquad x=s_{k+1},\qquad
+    W=\max\{w,4x\},\qquad \eta=\frac{1001}{1000}.
+\]
+Widening the plan to \(W\) ensures that even the largest remaining
+side fits four times across. The weighted mean of the two widths is
+\((6W+1.007W)/7=\eta W\). The plan \emph{passes} if
+\begin{equation}\label{eq:test}
+                       \eta W(H+x)\le RQ_k+x^2 .
+\end{equation}
+Read this as a budget. To reach area \(RS\), a square of side \(u\)
+may contribute \(Ru^2\). The left side is the mean area of the prefix and one
+new row of height \(x\). The right side offers all that the first \(k\)
+squares may contribute, but only \(x^2\) of the \(Rx^2\) from the next one,
+with the remaining \((R-1)x^2\) held back for the loss. The squares after
+\(x\) do not appear, since they will pay for the later rows.
+
+We use \(4x\) because with three across, a long run of sides just over
+\(W/4\) costs about \(4/3\) per unit of area. Requiring five across could
+widen the prefix by as much as a quarter.
+
+\begin{lemma}[Finite coverage, computer-assisted]\label{lem:cover}
+For every \(s_1\ge\cdots\ge s_{24}\ge0\) outside the region \(\Reg\)
+in \eqref{eq:region}, some plan with \(1\le k\le23\) passes
+\eqref{eq:test}.
+\end{lemma}
+
+\begin{lemma}[Continuation at two widths]\label{lem:continue}
+Given a passing plan, append the remaining squares in decreasing
+rows. Do this once at width \(W\) and once at width \(V=1007W/1000\).
+For every nonincreasing continuation after \(x\), the smaller of
+the two resulting areas is at most \(RS\).
+\end{lemma}
+
+\Cref{lem:cover} concerns just 24 real numbers, and equal squares show
+why some plan should pass. Put \(4r\) unit squares in \(r\) rows of four,
+with another unit square to follow. The test asks whether
+\(4.004(r+1)\le4rR+1\). Each packed square contributes a surplus of
+\(R-\eta\approx0.24\), and together they must pay for a new row that
+contains a single square. The test fails narrowly for \(r=3\), where it
+compares \(16.016\) with \(15.914\), and passes for \(r=4\). For a long run
+of equal squares no shorter prefix passes. The difficulty lies in mixed
+sizes, where no single pattern works, and \Cref{sec:certificate} settles
+the lemma by a finite calculation.
+
+\Cref{lem:continue} concerns every continuation. It is the main step
+that we prove by hand and takes up most of this section. The
+charges below are quick to check. The difficulty is to find ones that work
+for every continuation.
+
+\subsection{Why Compare Two Widths?}
+Suppose that \(W=4x\) and a long run of squares has side \(u\)
+just above \(W/5\). Each full row holds only four, and its area divided
+by the area of its squares is \(W/(4u)\), which can be arbitrarily
+close to \(5/4\). This exceeds \(R\) by less than \(0.6\%\), so a small
+change of width can repair it by making room for a fifth square
+(\Cref{fig:widths}). But any single
+width \(L\) with \(4x\le L<5x\) has the same weakness, at sides just above
+\(L/5\), and extra width is wasted along the entire height of the prefix.
+
+Two widths have different weak points. A side just above \(V/5\)
+still fits four across at width \(W\), where a long run costs less than
+\((5/4)(W/V)\approx1.2413<R\) per unit of area, so a long run
+of equal squares cannot be bad at both widths. But a continuation can mix sizes, and we must choose one width for all.
+We therefore bound a weighted average of the areas, and hence the smaller
+one.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.0058cm,y=.0058cm,font=\small]
+\begin{scope}
+ \foreach \x in {0,201,402,603} {\fboxone{\x}{0}{201}{\(201\)}}
+ \gapbox{804}{0}{196}{201}
+ \outline{1000}{201}
+ \dimx{0}{1000}{-74}{\(W=1000\)}
+ \node[text=rust,fill=saffron,inner sep=1.5pt] at (902,100.5) {\(196\)};
+\end{scope}
+\begin{scope}[shift={(1240,0)}]
+ \foreach \x in {0,201,402,603}{\fboxone{\x}{0}{201}{\(201\)}}
+ \fboxtwo{804}{0}{201}{\(201\)}
+ \outline{1007}{201}
+ \dimx{0}{1007}{-74}{\(V=1007\)}
+\end{scope}
+\end{tikzpicture}
+\caption{A Small Increase in Width Can Change the Number of Squares in Every Row}
+\label{fig:widths}
+\fignote{At width \(1000\), four squares of side \(201\) leave \(196\) units unused.
+At width \(1007\), five such squares leave just two units unused.}
+\end{figure}
+
+The two packings can start new rows at quite different squares, so
+we do not compare them row by row. Instead we bound each area by
+a sum of \emph{charges}, one for each square. Both sums run over the same
+list, so we can average them one square at a time.
+
+\subsection{What One Width Can Guarantee}\label{sec:charges}
+A new row costs its area, the width \(L\) times its height. The test has
+allowed for the first row, which starts with \(x\), and every later row is
+charged to its block in \Cref{lem:shelf}. The blocks are
+disjoint, so no square pays twice. A square too large to fit
+five across pays for a quarter of a row of its own height, while a smaller
+square pays a fixed multiple of its area. Averaged over the two widths, we want
+a square of side \(u\) to pay at most \(Ru^2\).
+
+\medskip
+\begin{center}
+\begin{minipage}[c]{.29\linewidth}\centering
+\begin{tikzpicture}[x=.041cm,y=.041cm,font=\scriptsize,every node/.style={inner sep=.8pt}]
+  \draw[steel,line width=.58pt] (0,0) rectangle ++(25,25) node[midway,text=ink] {\(x=25\)};
+  \foreach \x in {25,50,75}{\fboxtwo{\x}{0}{25}{\(25\)}}
+  \fboxtwo{0}{25}{25}{\(25\)}
+  \foreach \x in {25,44,63}{\draw[rust,fill=saffron,line width=.58pt] (\x,25) rectangle ++(19,19) node[midway,text=rust] {\(19\)};}
+  \draw[rust,fill=saffron,line width=.58pt] (0,50) rectangle ++(19,19) node[midway,text=rust] {\(19\)};
+  \foreach \x in {19,38,57,76}{\fboxone{\x}{50}{19}{\(19\)}}
+  \fboxone{0}{69}{19}{\(19\)}
+  \draw[ink,line width=.83pt] (0,92)--(0,0)--(100,0)--(100,92);
+  \foreach \y in {25,50,69}{\draw[ink,thin] (0,\y)--(100,\y);}
+  \node[text=ink] at (60,79) {\(\cdots\)};
+  \dimx{0}{100}{-10}{\(L=100\)}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.68\linewidth}
+\textit{A small example.} Take \(L=100\) and five sides of \(25\), the first
+of them \(x\), followed by a long run of \(19\)'s. Let the smaller squares
+pay \(5/4\) of their area. Green squares pay for the second row, orange
+squares for the third, and blue squares for the later rows.
+\begin{itemize}
+\item The second row costs \(2500\). Its four squares of side \(25\)
+each pay a quarter of this, exactly enough.
+\item The third row costs \(1900\). Its four squares of side \(19\)
+each pay \((5/4)19^2=451.25\), and \(95\) is missing.
+\item Each later row also costs \(1900\), but its five squares of
+side \(19\) pay \(2256.25\) in all.
+\end{itemize}
+\end{minipage}
+\end{center}
+\medskip
+The shortfall comes from the change from four across to five.
+The leader \(25\) fills a quarter of the second row and has already
+paid, so too little length is left to pay for the next row.
+Once all the sides are \(19\) there is enough, however long the run.
+A row can fall short only when the leaders drop past \(L/5\) or \(L/6\),
+and since leaders never increase, each drop happens at most once. The
+total shortfall is therefore at most a fixed multiple of \(x^2\), even for an
+infinite list. Averaged over the two widths, the part of \(Rx^2\) held back
+in \eqref{eq:test} covers it.
+
+In general, fix \(L\ge4x>0\). At this width let \(h_L\) be the
+total height of the rows starting with \(x\), excluding the prefix.
+We give two bounds on \(L(h_L-x)\), the area of these rows after
+the first. In the first bound (\(j=5\) below) a small square pays \(5/4\)
+of its area. In the second (\(j=6\)) it pays only \(6/5\), but the
+shortfall is larger, in the example \(167.2\) instead of \(95\).
+We will use the first at \(W\) and the second at the larger width \(V\),
+and their weighted average gives \(R\) (\Cref{sec:balance}).
+
+For \(j\in\{5,6\}\) set
+\[
+    c_j=\frac{j}{j-1},\qquad
+    f_j(L,u)=
+    \begin{cases}
+      Lu/4, & u>L/5,\\
+      c_j u^2, & u\le L/5 .
+    \end{cases}
+\]
+The \(c_j\) and the \(b_j\) below are unrelated to the sides \(b,c\). For each choice of
+\(j\), we will show that
+\begin{equation}\label{eq:charge}
+    L(h_L-x)\le b_jx^2+\sum_{i\ge k+2} f_j(L,s_i),
+        \qquad b_5=\frac15,\quad b_6=\frac12 .
+\end{equation}
+The quadratic rate satisfies \(c_j(L-L/j)=L\), so squares
+of side \(z\) with total length \(L-L/j\) pay for a row of height \(z\)
+exactly, and that much length is available whenever the previous leader takes at most
+a \(j\)th of its row. For consecutive leaders \(\alpha,z\), the block
+\(I\) from \Cref{lem:shelf} leaves a shortfall of
+\[
+                       D_j=Lz-\sum_{u\in I} f_j(L,u).
+\]
+
+If \(z>L/5\), all terms have charge \(Lu/4\), and there are at least
+four of them by \eqref{eq:block}, so \(D_j\le0\). If \(z\le L/5\),
+then every term pays at least \(c_jz\) per unit of length. Indeed,
+\(u\ge z\) for a term with quadratic charge, and \(L/4\ge c_jz\)
+for a term with linear charge. Using \eqref{eq:block} again gives
+\begin{equation}\label{eq:shortfall}
+        D_j\le Lz-c_jz(L-\alpha)
+             =\frac{z}{j-1}(j\alpha-L).
+\end{equation}
+Thus a shortfall can occur only if \(z\le L/5\) and \(\alpha>L/j\), which
+leaves just two types of transition.
+
+\paragraph{Crossing \(L/5\).}
+There is at most one transition with \(\alpha>L/5\ge z\), since
+the leaders are nonincreasing. For that transition, \eqref{eq:shortfall}
+and \(\alpha\le x\) give, with \(t_+=\max\{t,0\}\),
+\begin{equation}\label{eq:cross}
+ (D_j)_+\le\frac{L(jx-L)_+}{5(j-1)}
+        \le\frac{4(j-4)}{5(j-1)}x^2
+        =
+        \begin{cases}
+           x^2/5,& j=5,\\
+           8x^2/25,& j=6 .
+        \end{cases}
+\end{equation}
+The second inequality holds because \(L(jx-L)_+\) is nonincreasing
+for \(L\ge4x\). This accounts for every possible shortfall when \(j=5\).
+
+\paragraph{Crossing \(L/6\) after reaching \(L/5\).}
+Take \(j=6\) and \(\alpha\le L/5\). Now there are at least five
+squares in the block, all paying the quadratic charge. If \(z\ge L/6\),
+then \(5c_6z^2\ge Lz\). If \(\alpha\le L/6\), \eqref{eq:shortfall}
+suffices. The only remaining case is \(\alpha>L/6>z\), again possible
+at most once. Its shortfall is bounded by
+\[
+               \frac{L(6\alpha-L)}{30}
+                    \le\frac{\alpha^2}{6}\le\frac{x^2}{6},
+\]
+where \(L\ge5\alpha\). Since \(8/25+1/6\le1/2\), summing over the
+disjoint blocks proves \eqref{eq:charge} for both \(j\). Any charges
+left over after the last leader only increase the right side. The bound
+also holds for infinitely many rows by taking limits of the inequalities
+for finitely many blocks.
+
+\subsection{How the Constants Arise}\label{sec:balance}
+The threshold \(R=87/70\) in \Cref{thm:bound} comes from balancing the
+two bounds in \eqref{eq:charge}.
+In \eqref{eq:test} we allowed \(x^2\) for the first square after the
+prefix, and adding the shortfall in \eqref{eq:charge} gives a coefficient
+\(1+b_j\) for \(x^2\). Each later square with side at most \(L/5\)
+has coefficient \(c_j\). The tradeoff is
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+ &\text{first square }(1+b_j)&\text{later small square }(c_j)\\[2pt]
+ j=5&6/5&5/4\\
+ j=6&3/2&6/5
+\end{array}
+\]
+In each row one entry is below \(C\) and the other is above it, so we
+average the rows, with weight \(\theta\) on \(j=6\) and \(1-\theta\) on
+\(j=5\). As \(\theta\) grows, the first column average
+increases and the second decreases, so their maximum is
+smallest when they agree, that is, when
+\[
+        \frac65+\frac3{10}\theta=\frac54-\frac1{20}\theta,
+        \qquad\text{or equivalently}\qquad \theta=\frac17 .
+\]
+The common value is exactly \(R=87/70\). Nothing in this calculation
+refers to \(C\), yet the proof works only because the result lies below \(C\).
+It cannot be much lower either. The argument above gives the sum
+\(8/25+1/6=73/150\) in place of \(b_6=1/2\), but with that value the same
+balance would give \(R\approx1.2426\), where \Cref{lem:local} already fails.
+
+Using both bounds at the same width would not suffice, since for a side just
+above \(L/5\) each of them charges \(Lu/4\), almost \(5u^2/4\). We therefore use \(j=5\)
+at \(W\) and \(j=6\) at the larger width \(V\), where a side just above
+\(W/5\) is small and pays only \(6u^2/5\). The proof shows how large \(V\) must be.
+
+\begin{proof}[Proof of \Cref{lem:continue}]
+If \(x=0\), \eqref{eq:test} suffices. Otherwise apply \eqref{eq:charge}
+with \(j=5\) at \(W\) and \(j=6\) at \(V\). Take the weighted mean
+with weights \(6:1\). The mean width is
+\(\overline L=(6W+V)/7=\eta W\), and the mean shortfall allowance
+is \((6b_5+b_6)x^2/7=(R-1)x^2\).
+
+It remains to check the mean charge of any square of side \(u\) after
+\(x\). If \(u\le V/5\), we can use \(f_5(W,u)\le5u^2/4\) even when
+\(u>W/5\). Thus
+\[
+             \frac{6f_5(W,u)+f_6(V,u)}{7}
+             \le\frac{6(5/4)+6/5}{7}u^2=Ru^2 .
+\]
+If \(u>V/5\), both charges are linear. Their mean is
+\(\overline L u/4\), which is at most \(Ru^2\) provided
+\[
+     \frac{5\overline L}{4V}\le R
+          \qquad\Longleftrightarrow\qquad
+          \frac VW\ge\frac{150}{149}.
+\]
+Since \(150/149\approx1.00671\), the choice \(V/W=1007/1000\) suffices
+and makes the mean width exactly \(1.001W\). A larger ratio also works
+here, but it increases \(\eta\) and makes the test harder to pass.
+
+Including the prefix and first row, the mean area is therefore
+bounded by
+\[
+  \eta W(H+x)+(R-1)x^2+R(S-Q_k-x^2)
+             \ \le\ RS
+\]
+by \eqref{eq:test}. At least one rectangle meets the bound, with all
+new rows above the cut.
+\end{proof}
+
+\subsection{The Choice of Width Can Depend on the Continuation}\label{sec:widths}
+The averaging argument chooses between \(W\) and \(V\) after seeing the
+whole list, and in general the choice cannot be made earlier. We give two
+families with the same first 24 sides, total area and number of squares. For
+the same passing plan, each fixed choice leads to an area greater than
+\(CS\) on one of them.
+
+Take one square of side \(23\), seven of side \(17\), and fifteen
+of side \(16\). Set \(x=s_{24}=13.5\). The six rows shown below
+form a passing plan with \(k=23\).
+
+\medskip
+\begin{center}
+\begin{minipage}[c]{.27\linewidth}\centering
+\begin{tikzpicture}[x=.039cm,y=.039cm,font=\scriptsize,every node/.style={inner sep=.8pt}]
+  \fboxone{0}{0}{23}{\(23\)}
+  \foreach \x in {23,40}{\fboxtwo{\x}{0}{17}{\(17\)}}
+  \foreach \y in {23,39,55}
+    \foreach \x in {0,16,32,48}{\fboxone{\x}{\y}{16}{\(16\)}}
+  \foreach \x in {0,17,34}{\fboxtwo{\x}{71}{17}{\(17\)}}
+  \fboxone{51}{71}{16}{\(16\)}
+  \foreach \x in {0,17}{\fboxtwo{\x}{88}{17}{\(17\)}}
+  \foreach \x in {34,50}{\fboxone{\x}{88}{16}{\(16\)}}
+  \outline{67}{105}
+  \dimx{0}{67}{-10}{\(67\)}
+  \dimy{0}{105}{-10}{\(105\)}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.70\linewidth}
+The widest row has sides \(17,17,17,16\), giving \(W=67\).
+The six row heights sum to \(H=105\). With \(Q_{23}=6392\),
+\[
+  1.001\cdot67(105+13.5)=7947.4395
+                       <R\cdot6392+13.5^2 .
+\]
+Add 300 squares after \(x\) in two ways.
+\begin{itemize}
+\item Family I has 296 more sides of \(13.5\), one of \(1.35\)
+and three of \(0.45\).
+\item Family II has 300 more sides of \(13.41\).
+\end{itemize}
+\end{minipage}
+\end{center}
+\medskip
+Both lists have \(324\) squares and total area \(S=60\,522.68\), since
+\[
+  296(13.5)^2+1.35^2+3(0.45)^2=300(13.41)^2 .
+\]
+Both \(13.41\) and \(13.5\) exceed \(W/5\), but only \(13.5\) exceeds
+\(V/5=13.4938\). In family I only four sides of \(13.5\) fit across at either
+width, so the extra width is wasted. There are 297 such sides including \(x\),
+and the four tiny squares fit in the last of 75 new rows. For family II we have
+\[
+    W=67<5\cdot13.41<13.5+4\cdot13.41<V=67.469 .
+\]
+At width \(W\) the row starting with \(x\) takes three more squares,
+leaving 297 to pack four per row. At width \(V\) that row takes
+four more, leaving 296 to pack five per row. Thus the two packings
+start with the same six rows but end up 15 rows apart.
+
+\begin{table}[htbp]
+\centering
+\caption{Opposite Choices of Width for the Same Prefix}
+\label{tab:widths}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lccrr@{}}
+\toprule
+Family & New rows at \(W\) & New rows at \(V\) & Area at \(W\) & Area at \(V\)\\
+\midrule
+I & 75 & 75 & \(\mathbf{74\,872.50}\) & \(75\,396.6075\)\\
+II & 76 & 61 & \(75\,324.75\) & \(\mathbf{62\,280.6339}\)\\
+\bottomrule
+\end{tabular*}
+\fignote{The prefix has height \(105\). All new rows in family I
+have height \(13.5\). In family II the first new row has height \(13.5\)
+and each subsequent row has height \(13.41\). Bold marks the smaller
+area for each family.}
+\end{table}
+
+In \Cref{tab:widths} the smaller area for each family is below
+\(RS\approx75\,221.05\), and the larger is above \(CS\approx75\,291.24\).
+The example concerns one plan and these two widths, so it does not show that
+every proof needs two.
+
+\subsection{Reduction to Finite Coverage}\label{sec:reduction}
+Only \Cref{lem:cover} is still missing. Given that lemma, the pieces
+combine as follows.
+\begin{proof}[Proof of \Cref{thm:sharp,thm:bound} assuming \Cref{lem:cover}]
+\Cref{lem:lower} gives \(M\ge F\). On \(\Reg\), \Cref{lem:local,lem:three}
+give \(M\le\max\{F,RS\}\), using columns below the cut and rows above it.
+This includes all cases with \(F\ge RS\), for which \Cref{lem:local}
+also identifies the optimal dimensions. Outside \(\Reg\) choose a passing
+plan by \Cref{lem:cover} and complete it by \Cref{lem:continue}.
+Since \(R<C\) and \(F\le C(S-\Delta)\) by \Cref{lem:projection}, this
+proves \eqref{eq:bound}.
+
+If \(M=CS\), these inequalities force \(\Delta=0\),
+that is, \(q=pv\) and \(T=0\). Conversely, the rectangles of
+\Cref{fig:two} and \Cref{lem:lower} show that this family attains
+\(CS\). Rescaling to \(S=1\) proves \Cref{thm:sharp}.
+\end{proof}
+
+% --------------------------------------------------------------------------
+\section{The Finite Coverage Proof}\label{sec:certificate}
+
+It remains to prove \Cref{lem:cover}. For one list of 24 sides and one
+plan, the test \eqref{eq:test} compares two numbers. But the lists form
+a continuum, so checking examples, however many, proves nothing. We need
+finitely many arguments that together cover every list.
+
+No single plan will do. For the sides \(1,1,1\), padded with zeros, a
+plan passes only if it puts the three squares in one line. For
+\(3,1,1,1\) it must line up the three small squares along one side of the
+large one. A plan fixes which squares are side by side and which are one
+above the other, whatever their sides, so no plan does both. Yet both
+lists lie outside \(\Reg\).
+
+We therefore play a game of questions with a hypothetical counterexample, a
+list on which every plan fails. We propose a plan. If it passes, the list
+was not a counterexample. If it fails, the failure is informative, as in the
+work of \citet{Choi}. It implies linear inequalities among the sides, and we
+choose the next plan with these in hand. For instance, if we already knew
+that \(a\ge4b\), one question would be enough. Propose the largest square
+alone. We will see in \Cref{sec:support} that its failure would imply
+\(4b>a\), a contradiction. In general the inequalities accumulate, and after
+at most 35 failures they contradict one another, whatever the answers were.
+The possible courses of the game form a tree. Each internal node specifies a
+plan, and its children distinguish the ways in which it can fail. Each leaf
+gives integer multipliers that combine the inequalities on its path into a
+contradiction.
+
+The rules that turn such a tree into a proof are elementary, and we justify
+them by hand below. What is not obvious is that a tree of manageable size
+exists. The first 23 squares can be divided into groups in more than
+\(10^{16}\) ways, while our two trees together use \(46\,419\) tests.
+Nothing in the argument predicts that 24 sides are enough, or that the
+game ends within 35 questions. We know this only because a computer search
+succeeded. The search need not be trusted. What must be trusted, besides the
+rules, is an exact integer check that the recorded data obey them
+(\Cref{sec:verification}).
+
+\subsection{The Two Starting Cases and the Branches}\label{sec:branch}
+A counterexample \(\sides=(s_1,\ldots,s_{24})\) violates one of the two
+conditions in \eqref{eq:region}. The roots of the two trees correspond to
+\[
+       a\ge c+d
+       \qquad\text{and}\qquad
+       a<c+d\ \text{ with }\ G<s_5+s_6+s_7,
+\]
+respectively.
+The first includes the boundary \(a=c+d\), which is harmless.
+
+\paragraph{An actual split.}
+The root of the second tree takes \(k=7\). Its columns are
+\((1)\) and \((3,5)\), and its only row is \((2,4,6,7)\). The entries are
+ranks, where rank \(i\) means the \(i\)th largest square.
+
+\smallskip
+\begin{center}
+\begin{minipage}[c]{.31\linewidth}\centering
+\begin{tikzpicture}[x=.041cm,y=.041cm,font=\scriptsize,every node/.style={inner sep=.8pt}]
+  \fboxone{0}{0}{50}{\(a\)}
+  \fboxone{50}{0}{32}{\(c\)}
+  \fboxtwo{50}{32}{14}{\(s_5\)}
+  \fboxone{0}{50}{34}{\(b\)}
+  \fboxone{34}{50}{20}{\(d\)}
+  \fboxtwo{54}{50}{12}{\(s_6\)}
+  \fboxtwo{66}{50}{10}{\(s_7\)}
+  \draw[steel,densely dotted,line width=.6pt] (0,84)--(0,93)--(82,93)--(82,84);
+  \node[text=steel] at (41,88.5) {room for \(s_8\)};
+  \cutline{82}{50}
+  \outline{82}{84}
+  \dimx{0}{82}{-9}{\(W\)}
+  \dimy{0}{93}{-9}{\(Y\)}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.67\linewidth}
+The columns need width \(a+c\) and the row needs \(b+d+s_6+s_7\).
+The latter is at least \(4s_8\), so
+\[
+       W=\max\{a+c,\ b+d+s_6+s_7\}.
+\]
+Let \(Y=H+x\) be the height including a new row. Below that
+row are the taller column and the row led by \(b\), so
+\[
+       Y=s_8+b+\max\{a,\ c+s_5\}.
+\]
+\end{minipage}
+\end{center}
+\smallskip
+Which form attains each maximum depends on the input. This node
+therefore has four children, one for each pair of winners. For example, if the
+first form wins in each maximum, the additional comparisons are
+\(a+c\ge b+d+s_6+s_7\) and \(a\ge c+s_5\). In return, \(W=a+c\) and
+\(Y=s_8+b+a\) are linear on that child.
+The next plan can use a different prefix and rearrange all its squares.
+
+\paragraph{The general rule.}
+A plan gives sets of columns \(\mathcal C\)
+and rows \(\mathcal R\). Their groups \(J\) partition
+\(\{1,\ldots,k\}\). A group has length \(\ell(J)=\sum_{i\in J}s_i\)
+and largest side \(m(J)=s_{\min J}\). With \(x=s_{k+1}\), the two
+factors in \eqref{eq:test} are
+\begin{align}
+ W&=\max\left\{4x,\ \sum_{J\in\mathcal C}m(J),\
+                 \max_{J\in\mathcal R}\ell(J)\right\},\label{eq:planW}\\
+ Y&=H+x=x+\sum_{J\in\mathcal R}m(J)
+                    +\max_{J\in\mathcal C}\ell(J).\label{eq:planY}
+\end{align}
+Empty maxima and sums are zero. Both \(W\) and \(Y\) are maxima of
+linear forms. There is one child for each pair of forms, one for \(W\)
+and one for \(Y\).
+
+\paragraph{Removing redundant forms.}
+Fewer forms mean fewer children, so we first discard forms that can never
+exceed another one. Apart from \(4x\), each candidate adds distinct prefix
+sides, with a common extra \(x\) for \(Y\). For increasing index lists
+\(I,J\), the sum over \(I\) dominates the sum over \(J\) if \(|I|\ge|J|\)
+and \(I_r\le J_r\) for \(1\le r\le|J|\). Each term of the latter sum is
+bounded by the corresponding term of the former. Remove duplicates and
+dominated sums. Include \(4x\) exactly when every remaining width list has
+fewer than four members, since any four prefix sides sum to at least \(4x\).
+
+\paragraph{Breaking ties.}
+Follow the pair of surviving forms that attains both maxima, recording
+the comparisons with the other forms. Equal sides can make several forms
+tie. We then choose the one with lexicographically largest coefficient
+vector, the form that would win if each \(s_i\) were increased by
+\(\varepsilon^i\) for a sufficiently small \(\varepsilon>0\). Thus a real
+input determines a single path, even at ties.
+
+\subsection{Following a Path with Five Squares}\label{sec:example}
+For the sides \(50,36,36,24,13\) we have \(S=5837\), \(c+d=60>a\)
+and \(G=2<13=s_5+s_6+s_7\). We enter the second tree.
+Its first plan uses seven ranks, the last two padded with zeros.
+The width is \(\max\{86,60\}=86\) and the height is
+\(36+\max\{50,49\}=86\). The plan fails, as we check next, so we
+follow the child for the first form in each maximum.
+
+All five tests on this path have \(x=0\) and \(Q_k=S\), so each asks
+whether \(WH\le RS/\eta\approx7247.31\). The first four plans fail and
+the fifth passes. \Cref{fig:example} shows how the plans change. The plan at a node
+is the same for every input that gets there, so the early ones can look
+wasteful here. The last step moves the \(13\) from the top
+row to the space above the \(24\). This saves 11 units of width at
+no cost in height. The resulting area equals
+\(F=\min\{86\cdot74,122\cdot60\}=6364\), proving optimality.
+Of the \(454\) plans with \(k=5\), this is the only one that passes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.029cm,y=.029cm,font=\scriptsize,every node/.style={inner sep=.6pt}]
+\begin{scope}
+ \fboxone{0}{0}{50}{\(50\)}
+ \fboxone{50}{0}{36}{\(36\)}
+ \fboxtwo{50}{36}{13}{\(13\)}
+ \fboxone{0}{50}{36}{\(36\)}
+ \fboxone{36}{50}{24}{\(24\)}
+ \cutline{86}{50}
+ \outline{86}{86}
+ \node[font=\small] at (43,-12) {Step 1};
+\end{scope}
+\begin{scope}[shift={(110,0)}]
+ \fboxone{0}{0}{50}{\(50\)}
+ \fboxone{0}{50}{36}{\(36\)}
+ \fboxtwo{36}{50}{13}{\(13\)}
+ \fboxone{0}{86}{24}{\(24\)}
+ \fboxone{0}{110}{36}{\(36\)}
+ \outline{50}{146}
+ \node[font=\small] at (25,-12) {Step 2};
+\end{scope}
+\begin{scope}[shift={(184,0)}]
+ \fboxone{0}{0}{36}{\(36\)}
+ \fboxtwo{36}{0}{13}{\(13\)}
+ \fboxone{0}{36}{50}{\(50\)}
+ \fboxone{0}{86}{36}{\(36\)}
+ \fboxone{36}{86}{24}{\(24\)}
+ \cutline{60}{36}
+ \outline{60}{122}
+ \node[font=\small] at (30,-12) {Step 3};
+\end{scope}
+\begin{scope}[shift={(268,0)}]
+ \fboxone{0}{0}{50}{\(50\)}
+ \fboxone{50}{0}{24}{\(24\)}
+ \fboxone{0}{50}{36}{\(36\)}
+ \fboxone{36}{50}{36}{\(36\)}
+ \fboxtwo{72}{50}{13}{\(13\)}
+ \draw[lake,densely dotted,line width=.7pt] (50,24) rectangle ++(13,13);
+ \draw[-{Latex[length=1.5mm]},lake,line width=.6pt] (79,48) to[out=-90,in=0] (65,30.5);
+ \cutline{85}{50}
+ \outline{85}{86}
+ \node[font=\small] at (42.5,-12) {Step 4};
+\end{scope}
+\begin{scope}[shift={(377,0)}]
+ \fboxone{0}{0}{50}{\(50\)}
+ \fboxone{50}{0}{24}{\(24\)}
+ \fboxtwo{50}{24}{13}{\(13\)}
+ \fboxone{0}{50}{36}{\(36\)}
+ \fboxone{36}{50}{36}{\(36\)}
+ \cutline{74}{50}
+ \outline{74}{86}
+ \node[font=\small] at (37,-12) {Step 5};
+\end{scope}
+\end{tikzpicture}
+\par\medskip
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}crllcr@{}}
+\toprule
+Step & \(k\) & Columns & Rows & \(W\times H\) & Area\\
+\midrule
+1&7&\((50),(36,13)\)&\((36,24)\)&\(86\times86\)&7396\\
+2&8&---&\((50),(36,13),(24),(36)\)&\(50\times146\)&7300\\
+3&9&\((36),(13)\)&\((50),(36,24)\)&\(60\times122\)&7320\\
+4&7&\((50),(24)\)&\((36,36,13)\)&\(85\times86\)&7310\\
+5&5&\((50),(24,13)\)&\((36,36)\)&\(74\times86\)&6364\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\caption{Five Successive Plans on One Path of the Second Tree}
+\label{fig:example}
+\fignote{All five plans are drawn to scale. Dashed lines separate
+columns from rows. The square of side \(13\) is shaded green.
+Each parenthesis lists the side lengths on one shelf, omitting
+padding zeros. A dash denotes an empty region.}
+\end{figure}
+
+\paragraph{Why use both shelf directions?}\label{sec:parallel}
+With parallel shelves the best possible area for these five squares
+is \(7300\), attained in Step 2. This exceeds \(CS\approx7261.33\), so
+shelves in a single direction cannot prove \Cref{thm:sharp}. To
+verify the claim, rotate the shelves to run horizontally and suppose
+\(wh<7300\). If the squares \(50,36,36\) occupy three rows, then
+\(h\ge122\) and \(w<60\). The \(24\) cannot share a row with any of them, so
+\(wh\ge50\cdot146\). If they occupy one row, then \(w\ge122\) and \(h<60\).
+Even the \(13\) cannot start another row, so \(wh\ge159\cdot50\). If they
+occupy two rows, then \(h\ge86\) and \(w<85\). The two \(36\)'s must share a
+row, which then fits nothing else, and the \(50\) can take at most one of
+the two smaller squares. Thus \(h\ge99\) and \(w<74\). Now the \(24\) needs a
+separate row and \(wh\ge72\cdot110\). Each case is a contradiction.
+
+\subsection{Linear Inequalities from a Failed Test}\label{sec:support}
+On a fixed branch both \(W\) and \(Y\) are linear. Divide the strict
+reverse of \eqref{eq:test} by \(\eta\) to write failure as
+\begin{equation}\label{eq:failure}
+    WY>J_0,\qquad J_0=\sum_{i=1}^{k+1} d_i s_i^2,\qquad
+    d_i=\begin{cases}R/\eta,& i\le k,\\1/\eta,&i=k+1.\end{cases}
+\end{equation}
+The left side is a product and the right side is a squared norm. Such
+quadratic conditions are hard to combine across several tests, whereas
+linear ones can simply be added. We therefore look for linear inequalities
+that \emph{follow} from failure. As in \Cref{lem:projection}, we can bound
+the square root of the product from above by a linear form.
+Cauchy--Schwarz bounds the norm from below by another.
+
+This loses little. Since \(\sqrt{WY}\) is concave and
+\(\sqrt{J_0}\) is convex, the inputs failing on one branch form a convex
+set, which linear inequalities can describe as closely as we like.
+Without the split into branches this set need not be convex.
+
+More precisely, take positive integers \(P,N\) and a vector
+\(u=(u_1,\ldots,u_{k+1})\) of nonnegative integers satisfying
+\begin{equation}\label{eq:support}
+              \sum_{i=1}^{k+1}\frac{u_i^2}{d_i}\le4PN .
+\end{equation}
+Then \eqref{eq:failure} implies
+\begin{equation}\label{eq:linear}
+      PW+NY\ \ge\ 2\sqrt{PNWY}\ >\ 2\sqrt{PNJ_0}\ \ge\ u\cdot\sides ,
+\end{equation}
+where shorter vectors are padded with zeros. The last step is
+\((u\cdot\sides)^2\le J_0\sum_i u_i^2/d_i\). We call the strict
+inequality \(PW+NY-u\cdot\sides>0\) a \emph{supporting inequality}, or \emph{support}.
+We can use several supports for the same failed test, including a
+test from earlier on the path.
+
+\paragraph{What the first failure says.}
+Return to the split in \Cref{sec:branch} and the child with
+\(W=a+c\) and \(Y=s_8+b+a\). Take \(P=N=5\) and
+\(u=(7,5,5,4,3,0,0,0)\). The squares of the \(u_i\) sum to 124 and
+\(124\eta/R<100\), so \eqref{eq:support} holds. Failure therefore implies
+\[
+     5(a+c)+5(s_8+b+a)>7a+5b+5c+4d+3s_5,
+     \qquad\text{or}\qquad 3a+5s_8>4d+3s_5 .
+\]
+So on this child the plan passes whenever \(3a+5s_8\le4d+3s_5\), and below it
+we may assume the opposite. For the sides \(50,36,36,24,13\), where
+the plan fails, the inequality reads \(150>135\).
+
+\paragraph{A one-step example.}
+Consider the plan consisting of the largest square alone. On the
+branch \(a\ge4b\) we have \(W=a\), \(Y=a+b\).
+Take \(P=N=5\) and \(u=(11,1)\). These choices satisfy
+\eqref{eq:support} because \(\eta(121/R+1)<100\). Failure would imply
+\[
+                5a+5(a+b)>11a+b,\qquad\text{or}\qquad 4b>a ,
+\]
+contradicting the comparison that selected this branch. So this plan
+passes whenever \(a\ge4b\).
+
+\subsection{How a Leaf Proves a Contradiction}\label{sec:leaf}
+At a leaf we have a list of linear inequalities and want to show that
+no ordered list of sides satisfies them all. The idea is to add positive
+multiples of them to obtain a linear form \(v\cdot\sides\) that visibly
+cannot be positive. Since the sides are ordered, it is enough that
+all partial sums \(v_1+\cdots+v_j\) are nonpositive, as they are for \(b-a\).
+We now make this precise, including ties.
+
+Write each comparison or supporting inequality as a coefficient
+vector \(v\) dotted with \(\sides\). Call \(v\) \emph{positive at
+\(\sides\)} if \(v\cdot\sides>0\), or if \(v\cdot\sides=0\) and
+the first nonzero coefficient of \(v\) is positive. The zero vector
+is never positive. This is exactly the tie rule above, so a comparison
+won on a tie still counts. It also handles
+\(a-c-d\) in the first starting case. On the path of a counterexample,
+every recorded vector is positive at \(\sides\).
+
+A nonempty sum of positive integer multiples of these vectors is
+again positive at \(\sides\). Indeed, the only case to check is when
+every dot product vanishes. At the earliest index where any vector
+has a nonzero coefficient, all nonzero contributions are positive.
+
+At a leaf the certificate gives such a combination \(v\) for which
+\begin{equation}\label{eq:abel}
+                    \pi_j=\sum_{i=1}^j v_i\le0
+                     \qquad (1\le j\le24).
+\end{equation}
+To see why this is impossible, put \(s_{25}=0\) for this finite calculation.
+Summation by parts gives
+\[
+                   v\cdot\sides=\sum_{j=1}^{24}\pi_j(s_j-s_{j+1})\le0 .
+\]
+Even equality cannot help, since \eqref{eq:abel} forces the first
+nonzero coefficient of \(v\), if any, to be negative.
+In the one-step example, the vectors of \(a-4b\) and \(4b-a\) sum to
+zero, the simplest such contradiction.
+
+\subsection{Checking the Certificate}\label{sec:verification}
+The two trees can now be checked in a single traversal. We spell out the
+steps for readers who want to write their own checker. On a first
+reading one may skip to \Cref{tab:counts}.
+
+The certificate is the file \code{Moser-events.xz} in the
+\code{verification} folder of the repository linked on the first page. The
+folder also holds the other files named below. The encoding is
+specified in \code{FORMAT.md}, and a checker of about 130 lines,
+\code{reference.py}, accepts it in seconds. In the file, ranks start at zero.
+The starting and comparison vectors are multiplied by \(2^{34}\), while
+the supporting vectors are not. Positive scaling does not affect the
+argument, but the multipliers at the leaves depend on it.
+
+The checker maintains
+two lists along the active path. The first holds coefficient vectors
+positive in the sense of \Cref{sec:leaf}. Initially it contains the
+vector of \(a-c-d\) for tree one, or those of \(c+d-a\) and
+\(s_5+s_6+s_7-G\) for tree two. The second list, initially empty,
+records failed tests as triples \((k,W,Y)\) of a prefix length and
+two linear forms.
+
+For a support, require positive integers \(P,N\), nonnegative integers
+\(u_1,\ldots,u_{k+1}\), and check \eqref{eq:support} in the
+equivalent integer form
+\begin{equation}\label{eq:integer}
+        1001\left(70\sum_{i=1}^k u_i^2+87u_{k+1}^2\right)
+                         \le 4\cdot87\,000\,PN .
+\end{equation}
+\begin{enumerate}
+\item At a leaf, read between one and 24 pairs, each a valid index into
+the first list and a positive integer multiplier. Form the combination and check
+all 24 inequalities in \eqref{eq:abel}. Return.
+\item At an internal node, require \(1\le k\le23\) and a partition
+of the first \(k\) ranks. Each group starts with its smallest rank.
+Reconstruct the surviving forms for \(W,Y\) as in \Cref{sec:branch}.
+\item For each pair of forms, record the failure \((k,W,Y)\).
+Check a support and append the coefficient vector of
+\(PW+NY-u\cdot\sides\) to the first list. Append the comparisons of each selected form with every alternative for its
+dimension. Check and append any further supports, each referring
+to an indexed failure on this path. Check the child recursively.
+Restore both lists before moving to the next pair.
+\end{enumerate}
+After both roots have been processed, require the end of the file.
+The checker derives the number of children at each node from its
+plan, so the writer of the certificate cannot omit a branch. A wrong
+integer can make the check fail, but cannot make a false claim pass.
+
+\begin{table}[htbp]
+\centering
+\caption{Size of the Certificate for Finite Coverage}
+\label{tab:counts}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Starting case & Layout tests & Leaves & Maximum depth & Last rank\\
+\midrule
+\(a\ge c+d\) & \(6\,676\) & \(44\,696\) & 33 & 24\\
+\(a<c+d,\ G<s_5+s_6+s_7\) & \(39\,743\) & \(278\,504\) & 35 & 24\\
+\midrule
+Both trees & \(46\,419\) & \(323\,200\) & 35 & 24\\
+\bottomrule
+\end{tabular*}
+\fignote{A layout test is an internal node. The same plan can appear
+at several nodes. Depth counts tests on a path. The last rank includes
+the first unplaced square. The two trees use \(796\,199\) supporting
+inequalities in total.}
+\end{table}
+
+\begin{proof}[Completion of the proof of \Cref{lem:cover}]
+The checker accepts all \(46\,419\) tests and \(323\,200\) leaves in
+the two trees (\Cref{tab:counts}). A counterexample would start at
+one of the roots and follow the maximizing forms at each node
+until it reached a leaf, contradicting \Cref{sec:leaf}. This proves
+\Cref{lem:cover} and completes the proof of \Cref{thm:sharp,thm:bound}.
+\end{proof}
+
+The check involves no sampling. Each leaf rules out every real input
+satisfying the inequalities on its path. Using Lean~4 \citep{Lean} and
+Mathlib \citep{Mathlib}, we verified the general argument and the integer
+calculation for both trees. The formal proof uses only Lean's three standard
+axioms. It covers \Cref{thm:sharp,thm:bound,thm:stability}, the effect of
+deleting the smaller squares when \(M>RS\), and the lemmas, for finite and
+infinite families. In the folder \code{verification/lean}, start with
+\code{Paper.lean} for the theorems and \code{Lemmas.lean} for the lemmas.
+The algorithm in \Cref{prop:linear}, the worked examples and \Cref{prop:rank}
+are outside the formal proof.
+
+\subsection{Finding the Integer Witnesses}\label{sec:search}
+The proof is complete. This subsection explains how to find the integers in
+it once a plan has been proposed at each node. How the plans were chosen has
+no bearing on correctness, since any tree that passes the check proves the
+lemma. Our search for the integers alternates between two operations. We try
+to separate a candidate from the inputs that could fail an earlier test.
+When the resulting collection of linear inequalities is inconsistent, we
+seek a short proof of that fact. The search can use approximate arithmetic
+because the checks in \Cref{sec:verification} are exact.
+
+\paragraph{Finding a support.}
+Suppose an ordered trial point \(\bar{\sides}\) satisfies the linear
+inequalities collected so far, yet an earlier test passes strictly
+there. Write \(\bar W,\bar Y,\bar J\) for the values of \(W,Y,J_0\)
+for that test. Then \(\bar W\bar Y<\bar J\), and both
+factors are at least \(\bar s_1>0\). We want
+a consequence of failure that excludes this point. Choose real
+coefficients making both non-strict inequalities of \eqref{eq:linear}
+equalities at the trial point,
+\[
+ P=\sqrt{\bar Y/\bar W},\qquad N=1/P,\qquad
+ u_i=\frac{2d_i\bar s_i}{\sqrt{\bar J}}\quad(1\le i\le k+1).
+\]
+Then \(\sum_i u_i^2/d_i=4PN\), while
+\[
+          P\bar W+N\bar Y=2\sqrt{\bar W\bar Y}
+                      < 2\sqrt{\bar J}=u\cdot\bar{\sides}.
+\]
+
+Multiply the coefficients by a common large number, round \(P,N\)
+up and the \(u_i\) down. This preserves \eqref{eq:support} and,
+for a sufficiently large scale, still excludes the trial point.
+This explains why integer coefficients can detect every strict
+discrepancy. The argument says nothing about points of equality.
+
+\paragraph{Finding a contradiction.}
+By homogeneity take \(s_1=1\) and write \(y_j=s_j-s_{j+1}\) with
+\(s_{25}=0\). Then \(y\) is a probability vector. Let \(\Pi_{ij}\)
+be the sum of the first \(j\) coefficients of the \(i\)th recorded
+vector. By summation by parts, the dot products with \(\sides\) are
+the entries of \(\Pi y\). With \(y\) and \(\lambda\) ranging over probability
+vectors on the columns and rows of \(\Pi\), respectively, linear
+programming duality gives
+\[
+   \max_y\,\min_i (\Pi y)_i
+      =\min_\lambda\,\max_{1\le j\le24}(\lambda^\top \Pi)_j .
+\]
+The left side asks how large a common margin the recorded inequalities
+admit. If it is nonpositive, the right side supplies the multipliers for
+\eqref{eq:abel}. A rational optimal vertex of this linear program has at
+most 24 positive multipliers. Clearing denominators gives the required integers.
+
+Ties do not interfere with this margin test. If all recorded vectors
+are positive at \(\sides\), the perturbation of \Cref{sec:branch} makes
+their dot products strictly positive and preserves the order of the sides.
+
+% --------------------------------------------------------------------------
+\section{Consequences of the Bound}\label{sec:cons}
+The interval from \(R\) to \(C\) is short, but we can use it twice. It
+gives the exact loss for families near the extremal proportions, and
+it pays for a linear-time construction that does not
+sort its input. Both proofs are short, since the geometry is already done.
+
+\subsection{The Exact Loss Away from Equality}\label{sec:stability}
+The next question is stability. Must a family that needs nearly area \(CS\)
+look nearly like Novotn\'y's example, and how much does the area drop at a
+given distance from it? Recall from \Cref{sec:project} that \(\Delta=D+T\)
+is the squared distance of the ordered sequence to the ray through
+\((\sqrt3,1,1,1,0,\ldots)\). Here \(D\) comes from the proportions of the
+four largest squares, and \(T\) is the area of the rest.
+
+One way of moving away is easy to compute. Take four squares in the
+extremal proportions, with total area \(Q\), and add a tail of small
+area \(T\). By \Cref{lem:local} the tail fits in the gap, so the
+minimum area stays at \(CQ\). Only the total
+area grows. Since \(\Delta=T\), we get
+\[
+      \frac MS=\frac{CQ}{Q+T}=C\Bigl(1-\frac{\Delta}{S}\Bigr).
+\]
+By \Cref{thm:stability}, no family with the same \(\Delta/S\) has a larger
+\(M/S\) if the right side is at least \(R\).
+
+\begin{theorem}[Sharp stability]\label{thm:stability}
+For \(0\le\delta\le1-R/C\),
+\begin{equation}\label{eq:stability}
+                 \max_{\Delta\ge\delta S}\frac{M}{S}=C(1-\delta).
+\end{equation}
+For \(\delta<1-R/C\), the maximizers are exactly the families in which
+the four largest sides are proportional to \((\sqrt3,1,1,1)\) and
+the remaining squares have total area \(\delta S\).
+\end{theorem}
+\begin{proof}
+\Cref{thm:bound} and \Cref{lem:projection} give the upper bound
+\[
+      M\le\max\{RS,C(S-\Delta)\}\le C(1-\delta)S .
+\]
+To attain it, set \(S=1\). With \(v=(\sqrt3,1,1,1)\) as in
+\Cref{sec:project}, take the first four sides to be \(pv\) for
+\(p=\sqrt{(1-\delta)/6}\) and add one square of side \(\sqrt\delta\)
+if \(\delta>0\). Since \(\delta\le1-R/C<1/7\), this last side is smaller
+than \(p\). Here \(\Delta=\delta\), and the lower bound
+\(F=6Cp^2=C(1-\delta)\) already forces the desired area.
+
+If \(\delta<1-R/C\), then \(RS<C(1-\delta)S\). Equality therefore
+requires \(\Delta=\delta S\) and equality in \Cref{lem:projection},
+so \(q=pv\) and \(T=\delta S\). Conversely, for any such family
+\(F=6Cp^2=C(1-\delta)S\) no matter how the tail area is divided, so
+\(M\) attains the bound.
+\end{proof}
+
+Since \(1-R/C\approx0.00093\), the formula covers sequences whose
+distance to the ray is at most about \(3\%\) of \(\sqrt S\). Farther out
+\Cref{thm:bound} gives only \(M\le RS\), so the range is a limit of our
+method.
+
+More interesting is which families attain the bound. The terms \(D\)
+and \(T\) count equally toward \(\Delta\), yet in the strict range every
+maximizer has \(D=0\). Changing the proportions of the first four squares
+makes \Cref{lem:projection} strict, so it lowers the area more than any
+tail at the same distance.
+
+The upper bound also answers the first question above. Whenever
+\(M>RS\), it gives \(\Delta\le S-M/C\), so a family that needs nearly
+area \(CS\) lies close to the ray. For example, if \(S=1\) and
+\(M\ge1.2435\), then the squares after the first four have total area
+less than \(0.00042\), and each of the four largest sides is within
+\(0.021\) of its extremal value \(1/\sqrt2\) or \(1/\sqrt6\).
+
+\subsection{Constructing a Packing}\label{sec:construct}
+For finite lists the proof of \Cref{thm:bound} is already an algorithm,
+since every step of its upper bound builds a packing. We can decide how
+to start without knowing \(S\). Test
+\eqref{eq:region} on the first seven sides. On \(\Reg\), choose the
+rectangle of area \(F\), fill the gap in columns and continue above
+it in rows if necessary. Otherwise follow the tree until a test passes,
+then try both widths. Each path has at most 35 tests involving only
+the first 24 sides. The supporting inequalities play no part
+here.
+
+For sorted input this takes linear time, since the shelves need one pass
+at each width. Sorting by comparisons takes order \(n\log n\) steps, but
+the difference between \(R\) and \(C\) lets us avoid it. Divide the ranks into
+short groups and round every side up to the largest in its group. Sides
+in a group are then equal, so their order no longer matters. If
+rounding multiplies the total area by at most \(\rho\), then \(RS\)
+becomes at most \(R\rho S\), still below \(CS\) when
+\(\rho<C/R\approx1.0009\). The term \(F\) has no such slack, so the four
+largest sides must keep their exact values. The groups may lengthen in
+proportion to the rank, so a partial sort is enough, and it takes linear
+time.
+
+\begin{proposition}\label{prop:linear}
+Given \(n\) unsorted side lengths, one can construct a packing of area
+at most \(\max\{F,1.244\,S\}\le CS\) in \(O(n)\) arithmetic operations
+and comparisons.
+\end{proposition}
+\begin{proof}
+Put \(\rho=2177/2175\), so \(R\rho=1.244<C\), using
+\(\sqrt3>1.732\). Group consecutive ranks
+into intervals \([i,j]\) satisfying \(j\le\rho i\) and round every side
+up to the largest side \(s_i\) in its group. A group with at least two members has \(i\ge1/(\rho-1)>1087\), so the first four sides and \(F\) are
+unchanged.
+
+To bound the rounded area, count the squares above each threshold.
+For \(0\le t<s_1^2\), let \([i,j]\) be the last group whose rounded squares
+have area greater than \(t\). Exactly \(j\) rounded squares have
+area greater than \(t\). At least \(i\) original squares do,
+since \(s_1\ge\cdots\ge s_i>\sqrt t\). Rounding therefore multiplies
+the count above each threshold by at most \(j/i\le\rho\). A square of
+side \(s\) is counted for \(0\le t<s^2\), so integrating the counts
+over \(t\) gives the total area. Hence the rounded area is at most
+\(\rho S\). Apply \Cref{thm:bound} to the rounded list, which is in
+order, and shrink the squares in their places.
+
+To form the groups, start with \([1,n]\) and bisect each interval
+violating \(j\le\rho i\) by linear-time median selection
+\citep{BFPRT}, breaking ties by input index. An interval that still needs splitting at depth \(d\) has
+\[
+       j<\frac{\rho}{\rho-1}(j-i)\le
+                     \frac{\rho n}{(\rho-1)2^d}.
+\]
+Thus every interval still being split at depth \(d\) lies among the first
+\(O(n/2^d)\) ranks. These intervals are disjoint, so their total length
+and the work at that depth are \(O(n/2^d)\). The sum over depths is \(O(n)\).
+A final scan gives the group maxima in order.
+\end{proof}
+
+The accompanying program \code{pack.py} carries out both constructions.
+For sides \(r\) or \(r\sqrt3\) with \(r\) rational, it computes exactly
+and returns the dimensions, the cut and the position of each square.
+
+% --------------------------------------------------------------------------
+\section{Why the Prefix Can Require 23 Squares}\label{sec:rank}
+Nothing elsewhere in the paper depends on this section. It shows that
+the length 23 in \Cref{lem:cover} comes from the test itself, not from
+a wasteful search. For the squares below, every shorter plan
+fails, so the lemma would be false with 22 in place of 23. This concerns
+only the test \eqref{eq:test}. Another test, or another kind of packing,
+might succeed with a shorter prefix.
+
+\begin{proposition}\label{prop:rank}
+Consider one square of side \(23\), seven of side \(17\), and fifteen
+of side \(16\). No plan with \(k\le22\) passes \eqref{eq:test}. A plan
+with \(k=23\) passes even if another square of side \(16\) follows.
+\end{proposition}
+
+The rest of this section is the proof. The example is outside \(\Reg\) since \(G=6<17+17+17\). For \(k=23\)
+use the same six rows as in \Cref{sec:widths}. They give
+\(W=67\), \(H=105\) and \(Q_{23}=6392\). The test passes at \(x=16\) since
+\[
+                1.001\cdot67\cdot121< R\cdot6392+256 .
+\]
+It also passes for smaller \(x\), since \(\eta Wx-x^2\) increases on
+\([0,16]\). It remains to exclude shorter prefixes. We call the
+square of side \(23\) \emph{large} and those of side \(17\) \emph{medium}.
+
+\paragraph{The idea.}
+A plan with \(k\le22\) can pass only if its \(W\)-by-\(H\) box is small,
+and then it is too tight for all seven medium squares. Think of the box as
+a grid of places of side \(16\). Each square of side \(16\) adds about
+\(318\) to the area that the test allows, \(62\) more than its place
+costs. Roughly, this surplus must pay for the extra height \(x\) and for every
+empty place, so waste calls for a longer prefix.
+
+If all sides were \(16\), a \(4\)-by-\(4\) grid would pass with 16
+squares, as in \Cref{sec:test}. With the large square in front, 19 squares pass in a
+\(64\)-by-\(87\) box, as a row \(23,16,16\) and four rows of four. With six
+medium squares as well, 22 squares pass in a \(65\)-by-\(103\) box, as a
+row \(23,17,17\) above one column of four \(17\)'s and three columns of
+five \(16\)'s.
+
+Elementary counts in \Cref{sec:places,sec:table} leave the boxes in
+\Cref{tab:medium}. These have enough places but too little spare width and
+height for seven \(17\)'s. The \(65\)-by-\(100\) example beside the drawing
+shows why, and a reader may stop there. \Cref{sec:medium} is casework for
+the rest.
+
+\subsection{Counting Available Places}\label{sec:places}
+Suppose a plan passes with \(1\le k\le22\). All its dimensions are
+integers. We have \(x\ge16\), \(W\ge4x\ge64\) and
+\[
+                  Q_k\le256k+(23^2-16^2)+7(17^2-16^2)=256k+504 .
+\]
+The function \(\eta Wy-y^2\) is increasing for \(16\le y\le x\).
+We may therefore replace \(x\) by \(16\) in \eqref{eq:test}. Rounding outward to simplify the arithmetic gives a necessary condition
+on the box and \(k\) alone
+\begin{equation}\label{eq:integerbox}
+       W(H+16)\le\frac{R(256k+504)+256}{\eta}
+                    \le 318k+882 .
+\end{equation}
+Write \(W=16m+r\) and \(H=16n+t\), with \(0\le r,t<16\). If all squares
+had side \(16\), at most \(mn\) would fit. Since \(23=16+7\), the large
+square takes up one place along an axis if at least seven extra units are
+available there, and two places otherwise. Accordingly, let
+\[
+       \mu=m-\left\lfloor\frac{W-23}{16}\right\rfloor
+            =\begin{cases}1&r\ge7,\\2&r<7,\end{cases}
+       \qquad
+       \nu=n-\left\lfloor\frac{H-23}{16}\right\rfloor
+            =\begin{cases}1&t\ge7,\\2&t<7.\end{cases}
+\]
+We claim that at most \(mn-\mu\nu\) other squares can fit alongside the
+large square, as if it blocked \(\mu\nu\) places of a fixed grid. Write
+\(f=mn+1-\mu\nu-k\) for the number of places left empty. The following
+counts prove \(f\ge0\) and restrict the position of the large square when
+\(f\) is small.
+
+\proofhead{Large square in a row.}
+Its row holds at most \(m-\mu\) other squares. The remaining height
+has at most \(n-\nu\) levels of size \(16\). Each additional row takes
+at least one level and holds at most \(m\) squares. Within the levels
+used for columns, there are at most \(m\) columns, each holding at
+most one square per level. Therefore
+\begin{equation}\label{eq:rowbig}
+       k\le 1+m-\mu+m(n-\nu),\qquad f\ge(m-\mu)(\nu-1).
+\end{equation}
+
+\proofhead{Large square in a column.}
+Write the number of rows as \(n-\kappa\), leaving \(\kappa\) levels for the
+columns. The columns have height at most \(16\kappa+t\). Thus
+\(\kappa\ge\nu\), the large square has at most \(\kappa-\nu\) companions in
+its column, and there are at most \(m-\mu\) other columns, each with at most
+\(\kappa\) squares. Hence
+\begin{equation}\label{eq:colbig}
+  k\le m(n-\kappa)+1+\kappa-\nu+(m-\mu)\kappa,\qquad
+  f\ge(\mu-1)(\kappa-\nu).
+\end{equation}
+
+\subsection{The Remaining Dimensions}\label{sec:table}
+Combining \(f\ge0\) and \eqref{eq:integerbox} leaves only the cases
+in \Cref{tab:medium}. For each \(r\) we give just the largest allowed
+\(t\), since a smaller height can only make packing harder. The last
+column bounds the number of medium squares, in the order of the listed
+pairs. Every entry is at most six, but every prefix in the table has
+\(k\ge8\) and so contains all seven medium squares. We now justify the
+table.
+
+\begin{table}[htbp]
+\centering
+\caption{Dimensions Left by the Area and Capacity Bounds}
+\label{tab:medium}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}rccccl@{}}
+\toprule
+ \(k\)& \((m,n)\)&\((\mu,\nu)\)& \(f\)& \((r,t)\)& Upper bound on \(17\)'s\\
+\midrule
+15&\((4,4)\)&\((2,1)\)&0&\((0,8)\)&2\\
+17&\((4,5)\)&\((2,2)\)&0&\((0,2),(1,0)\)&4, 0\\
+18&\((4,5)\)&\((2,1)\)&1&\((0,7)\)&5\\
+19&\((4,5)\)&\((2,1)\)&0&\((0,12),(1,10),(2,8),(3,7)\)&2, 5, 4, 2\\
+19&\((4,5)\)&\((1,2)\)&0&\((7,1),(8,0)\)&6, 6\\
+20&\((4,6)\)&\((2,2)\)&1&\((0,1)\)&4\\
+21&\((4,6)\)&\((2,2)\)&0&\((0,6),(1,4),(2,2),(3,0)\)&4, 6, 4, 0\\
+22&\((4,6)\)&\((2,1)\)&1&\((0,11),(1,9),(2,7)\)&5, 6, 6\\
+22&\((5,5)\)&\((2,2)\)&0&\((0,2),(1,1),(2,0)\)&6, 3, 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first five columns can be reproduced by hand. We have \(m\ge4\) and
+\(m(n+1)\le(318\cdot22+882)/256<31\). In particular, \(m\ge6\) would give
+\(n\le4\). To exclude boxes with few levels, note that for any pair
+\(\mu,\nu\), the least possible left side of \eqref{eq:integerbox} minus the
+largest allowed right side using \(k\le mn+1-\mu\nu\) is
+\[
+  (16m+7(2-\mu))(16(n+1)+7(2-\nu))-318(mn+1-\mu\nu)-882 .
+\]
+It decreases with \(n\) and increases with \(m\) for
+\(n\le4\). Its minimum over \(\mu,\nu\in\{1,2\}\) equals \(164,36,44\)
+at \((m,n)=(4,3),(5,4),(6,4)\). All are positive, so only
+\((4,4),(4,5),(4,6),(5,5)\) remain.
+
+For these pairs, take each \(\mu,\nu\) and each
+\(k\le\min\{22,mn+1-\mu\nu\}\). For a given \(r\), the greatest \(t\) allowed
+by \eqref{eq:integerbox} is \(\lfloor(318k+882)/(16m+r)\rfloor-16(n+1)\),
+capped at \(6\) if \(\nu=2\) and at \(15\) if \(\nu=1\). Discard it if it
+falls below \(7(2-\nu)\). For instance, \(k=21\), \(m=4\), \(n=6\) and
+\(\mu=\nu=2\) give \(318k+882=7560\). Dividing by \(64,65,66,67\),
+rounding down and subtracting \(112\) leaves \(6,4,2,0\).
+
+\medskip
+\begin{center}
+\begin{minipage}[c]{.27\linewidth}\centering
+\begin{tikzpicture}[x=.038cm,y=.038cm,font=\scriptsize,every node/.style={inner sep=.7pt}]
+  \fboxone{0}{0}{23}{\(23\)}
+  \foreach \x in {23,40}
+    \foreach \y in {0,17}{\fboxtwo{\x}{\y}{17}{\(17\)}}
+  \foreach \y in {34,51}{
+    \fboxtwo{0}{\y}{17}{\(17\)}
+    \foreach \x in {17,33,49}{\fboxone{\x}{\y}{16}{\(16\)}}
+  }
+  \foreach \x in {0,16,32,48}
+    \foreach \y in {68,84}{\fboxone{\x}{\y}{16}{\(16\)}}
+  \cutline{65}{34}
+  \outline{65}{100}
+  \dimy{0}{100}{-10}{\(100\)}
+  \dimx{0}{65}{-9}{\(65\)}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.70\linewidth}
+\textit{Why count medium squares?}
+For \(k=21\) and \((r,t)=(1,4)\) the box measures \(65\) by \(100\).
+It holds 21 squares if we shrink one \(17\) to \(16\), as in the
+drawing. The difficulty is fitting the seventh \(17\).
+
+Since \(\mu=\nu=2\) and \(f=0\), \eqref{eq:rowbig} rules out a row for
+the \(23\), and \eqref{eq:colbig} forces \(\kappa=2\). We need four full
+rows and two full columns beside the large square. The box has one
+extra unit of width and four of height. A row containing a \(17\) uses the
+extra width, so it fits just one, and it also uses one unit of height.
+If there are \(j\) such rows, each column has \(4-j\) extra units left.
+Thus the number of \(17\)'s is at most
+\[
+          j+2\min\{2,4-j\}\le 6 .
+\]
+The drawing attains six with \(j=2\). The dashed line marks the cut.
+\end{minipage}
+\end{center}
+
+\subsection{Why Seven Medium Squares Do Not Fit}\label{sec:medium}
+It remains to justify the last column of \Cref{tab:medium}. A full
+row of \(m\) squares contains at most \(r\) medium squares, since each
+one uses an extra unit of width. The same holds for columns and extra
+units of height. Each row containing a medium square also leaves one unit
+of height less for the columns.
+
+\proofhead{Case 1. The large square uses one level (\(\nu=1\)).}
+Here \(m=4\), \(\mu=2\) and \(f\le1\). First suppose the large square is in
+a row. This includes a column with \(\kappa=1\), since the columns then hold
+one square each and together form a row. Remove this row, which contains at
+most two medium squares. What remains has height at most \(16N+u\), where
+\(N=n-1\) and \(u=t-7\), and at least \(4N-f\) squares. Thus at most one of
+its \(4N\) places is empty.
+
+If there are columns and each holds just one square, again treat them
+as a row. Let \(\ell\) be the number of rows and let \(j\) of them contain
+a medium square. Then \(j\le u\), since otherwise at most \(N-1\)
+levels would fit, a loss of four places. If columns are present, there
+are four of them. Some column now holds at least two squares, so omitting
+a column would lose at least two places.
+
+Suppose first that every place is occupied. The rows contain at most
+\(rj\) medium squares. At most \(r\) columns are wider than \(16\), and
+each has at most \(u-j\) extra units of height. The columns therefore
+contain at most \(r(u-j)\) medium squares, for a total of \(ru\).
+
+An empty place can raise this count in one of two ways. A row with just
+three squares can have three medium squares instead of \(r\). A wide
+column with one square fewer can have \(N-\ell-1\) medium squares instead
+of \(u-j\), a gain of at most \(N-1-u\) since \(j\le\ell\).
+Including the removed row, the total is at most
+\begin{equation}\label{eq:qone}
+                 2+ru+f\max\{0,3-r,N-1-u\}.
+\end{equation}
+
+Now suppose the large square is in a column with \(\kappa\ge2\). Then
+\eqref{eq:colbig} forces \(\kappa=2\) and \(f=1\), and every place counted
+there is occupied. Put \(z=1\) if the companion of the large square is
+medium and \(z=0\) otherwise. Their column has height \(39+z\), so at most
+\(u-z\) rows can contain medium squares. The two other columns contain at
+most four. The bound is \(4+z+r(u-z)\), with \(0\le z\le\min\{1,u\}\). The
+larger of this bound, when it applies, and \eqref{eq:qone} gives the entries
+with \(\nu=1\).
+
+\proofhead{Case 2. The large square uses two levels (\(\nu=2\)).}
+It must be in a column, since a row would require \(f\ge m-\mu\ge2\) by
+\eqref{eq:rowbig}. Again let \(j\) be the number of rows containing
+medium squares. At most one place is empty, so one of the \(m-\mu\ge2\)
+other columns has \(\kappa\) squares. This leaves at most \(t\) extra
+units of height for the rows, so \(j\le t\).
+
+\proofhead{Subcase \(\mu=1\).}
+Only \(k=19\) occurs, and all places are full. The three other columns
+have at most \(r-7\) extra units of width in total and \(t-j\) extra
+units of height each. Since \((r-7)t=0\), none can contain a medium
+square. The rows contain at most \(4j\), and the column of the large
+square at most \(\kappa-2\le3-j\), since there are \(5-\kappa\ge j\)
+rows. As \(j\le t\le1\), the total is at most six.
+
+\proofhead{Subcase \(\mu=2\), \(f=0\).}
+Inequality \eqref{eq:colbig} forces \(\kappa=2\), so the large square has
+no companion. There are \(n-2\) full rows and \(m-2\) other columns of
+two squares each. The bound is
+\[
+          rj+(m-2)\min\{2,t-j\},\qquad 0\le j\le\min\{t,n-2\}.
+\]
+Its maximum, at an endpoint or at \(j=t-2\) when feasible, gives the
+indicated entries.
+
+\proofhead{Subcase \(\mu=2\), \(f=1\).}
+Only \(k=20\) occurs, with \(r=0\), \(t\le1\) and \(\kappa\in\{2,3\}\).
+If \(\kappa=3\), every place is full. The rows contain only \(16\)'s,
+each of the two other columns holds at most one medium square because
+\(t\le1\), and the large square has one companion, for a total of at
+most three. If
+\(\kappa=2\), the two other columns hold at most four squares. A row
+containing a medium square would use the only empty place and all the
+extra height. It would have at most three squares, and no other shelf
+could then contain a medium square. This proves \Cref{prop:rank}. \hfill\(\square\)
+
+\section*{Use of AI}
+ChatGPT and Claude assisted in developing the proof and the certificate and
+in drafting the manuscript. They produced the Lean formalization
+autonomously, with cross-model checks that its statements match the paper.
+
+\phantomsection
+\pdfbookmark[1]{References}{references-list}
+\bibliographystyle{informs2014}
+\bibliography{references}
+
+\end{document}

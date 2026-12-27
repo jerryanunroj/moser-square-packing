@@ -1,0 +1,12 @@
+Selection and partition tests passed for sizes 1 through 512
+Rank and area bounds passed with seed 72013
+extremal sides 4 path A groups 0 raised False area / S 2/3+1/3*sqrt3
+mixed sides 270 path 1 groups 246 raised False area / S 294169569879/298106246405+216102259413/2981062464050*sqrt3
+many ties sides 8193 path 1 groups 8169 raised False area / S 2732/2731
+in gap sides 5504 path B groups 5480 raised False area / S 2488032090/1999999073
+gap overflow sides 8196 path A groups 8172 raised False area / S 306329600/296661879
+tree 0 sides 6001 path 0 groups 5977 raised False area / S 6272198125000/6262823272941
+tree 1 sides 4506 path 1 groups 4482 raised False area / S 704720000/676228317
+distinct sides 100000 path 1 groups 27491 raised True area / S 22692929120424/20833645834375
+large gap extension sides 100004 path A groups 27492 raised True area / S 11347468160/10826766667
+All grouped packing tests passed.

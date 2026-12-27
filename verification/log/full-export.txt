@@ -1,0 +1,19 @@
+Selected results for the full export including the finite proof.
+The verified SHA-256 for the uncompressed export was
+15c698d7ad27c2ee7bf9845d11ca53d37b2316606e58b48a9a715ec27cf16a39  proof.ndjson
+
+proof.ndjson: OK
+con-ron: accepted 22902 declarations (--verified)
+Passed.
+	Exit status: 0
+
+proof.ndjson: OK
+con-leche: accepted 22902 declarations (--verified)
+Passed.
+	Exit status: 0
+
+Nanoda
+proof.ndjson: OK
+Checked 24104 declarations with no errors
+Passed.
+	Exit status: 0

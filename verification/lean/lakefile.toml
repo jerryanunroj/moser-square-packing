@@ -1,0 +1,14 @@
+name = "moser"
+version = "1.0.0"
+defaultTargets = ["Moser"]
+allowNonModules = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52"
+
+[[lean_lib]]
+name = "Moser"
+allowNonModules = true
+leanOptions = { autoImplicit = false }

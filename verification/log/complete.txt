@@ -1,0 +1,20 @@
+'Moser.Certified.finite_coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.family_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.packing_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.pack_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.finite_duo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.packing_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.sharp_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Certified.profile_maximizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.Certified.family_constant : IsLeast {b | FamilyUniversal b} C
+Moser.Certified.pack_family.{u_1} {ι : Type u_1} {s : ι → ℝ} {S : ℝ} (hs : ∀ (i : ι), 0 < s i)
+  (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S) :
+  ∃ w h x y,
+    w * h ≤ C * S ∧
+      (∀ (i : ι), Inside w h { s := s i, x := x i, y := y i }) ∧
+        ∀ (i j : ι), i ≠ j → Apart { s := s i, x := x i, y := y i } { s := s j, x := x j, y := y j }
+Moser.Certified.finite_duo {l : List ℝ} (hn : NN l) : ∃ w h, Duo l w h ∧ w * h ≤ C * area l
+Moser.Certified.equality_iff {s : ℕ → ℝ} {S : ℝ} (ho : Ordered s) (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S) :
+  IsLeast {b | FitsArea s b} (C * S) ↔
+    s 1 = target (s 0) ∧ s 2 = target (s 0) ∧ s 3 = target (s 0) ∧ ∀ (i : ℕ), 4 ≤ i → s i = 0

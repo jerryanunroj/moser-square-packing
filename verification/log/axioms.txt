@@ -1,0 +1,128 @@
+'Moser.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.packing_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.packing_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.unique_extremizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.finite_duo' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.finite_duo {l : List ℝ} (accepted : Moser.Verify.Verified) (hn : Moser.NN l) :
+  ∃ w h, Moser.Duo l w h ∧ w * h ≤ Moser.C * Moser.area l
+def Moser.Duo : List ℝ → ℝ → ℝ → Prop :=
+fun l w h => ∃ c r u v, Moser.Rows c u w ∧ Moser.Rows r w v ∧ (c ++ r).Perm l ∧ u + v ≤ h
+inductive Moser.Rows : List ℝ → ℝ → ℝ → Prop
+number of parameters: 0
+constructors:
+Moser.Rows.row : ∀ {l : List ℝ} {h : ℝ}, Moser.NN l → 0 ≤ h → (∀ t ∈ l, t ≤ h) → Moser.Rows l l.sum h
+Moser.Rows.enlarge : ∀ {l : List ℝ} {u v w h : ℝ}, Moser.Rows l u v → u ≤ w → v ≤ h → Moser.Rows l w h
+Moser.Rows.above : ∀ {l r : List ℝ} {w h v : ℝ}, Moser.Rows l w h → Moser.Rows r w v → Moser.Rows (l ++ r) w (h + v)
+'Moser.finite_guillotine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.pack_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.four_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.quantitative_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.local_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.local_exact {s : ℕ → ℝ} {S : ℝ} (ho : Moser.Ordered s) (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S)
+  (hb : Moser.R * Moser.headArea s + 3 / 70 * (S - Moser.headArea s) ≤ Moser.fourArea s) :
+  IsLeast {b | Moser.FitsArea s b} (Moser.fourArea s)
+'Moser.exact_near_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.exceeds_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Moser.targetArea : (ℕ → ℝ) → ℝ → ℝ :=
+fun s S => max (Moser.R * S) (Moser.fourArea s)
+def Moser.fourArea : (ℕ → ℝ) → ℝ :=
+fun s => min (Moser.boxA (s 0) (s 1) (s 3)) (Moser.boxB (s 0) (s 1) (s 2) (s 3))
+Moser.finite_guillotine {l : List ℝ} (accepted : Moser.Verify.Verified) (hn : Moser.NN l) :
+  ∃ w h, Moser.Fits l w h ∧ w * h ≤ Moser.C * Moser.area l
+Moser.pack_family.{u_1} (accepted : Moser.Verify.Verified) {ι : Type u_1} {s : ι → ℝ} {S : ℝ} (hs : ∀ (i : ι), 0 < s i)
+  (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S) :
+  ∃ w h x y,
+    w * h ≤ Moser.C * S ∧
+      (∀ (i : ι), Moser.Inside w h { s := s i, x := x i, y := y i }) ∧
+        ∀ (i j : ι), i ≠ j → Moser.Apart { s := s i, x := x i, y := y i } { s := s j, x := x j, y := y j }
+def Moser.Verify.Verified : Prop :=
+Moser.Verify.Reaches Moser.Verify.roots []
+def Moser.Verify.Reaches : List Moser.Verify.Goal → List Moser.Verify.Goal → Prop :=
+fun gs ts => ∃ es, Moser.Verify.replay gs es = some ts
+def Moser.Verify.Accepted : Prop :=
+∃ packets result, Moser.Verify.runPool Moser.Verify.initial packets = some result
+'Moser.Verify.accepted_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Moser.Universal : ℝ → Prop :=
+fun b => ∀ (s : ℕ → ℝ), Moser.Ordered s → HasSum (fun i => s i ^ 2) 1 → Moser.FitsArea s b
+structure Moser.InfiniteBox (s : ℕ → ℝ) (w h : ℝ) (x y : ℕ → ℝ) : Prop
+number of parameters: 5
+fields:
+  Moser.InfiniteBox.inside : ∀ (i : ℕ), Moser.Inside w h { s := s i, x := x i, y := y i }
+  Moser.InfiniteBox.sep : ∀ (i j : ℕ),
+      i < j → Moser.Apart { s := s i, x := x i, y := y i } { s := s j, x := x j, y := y j }
+constructor:
+  Moser.InfiniteBox.mk {s : ℕ → ℝ} {w h : ℝ} {x y : ℕ → ℝ}
+    (inside : ∀ (i : ℕ), Moser.Inside w h { s := s i, x := x i, y := y i })
+    (sep : ∀ (i j : ℕ), i < j → Moser.Apart { s := s i, x := x i, y := y i } { s := s j, x := x j, y := y j }) :
+    Moser.InfiniteBox s w h x y
+def Moser.Inside : ℝ → ℝ → Moser.Tile → Prop :=
+fun w h t => 0 ≤ t.s ∧ 0 ≤ t.x ∧ 0 ≤ t.y ∧ t.x + t.s ≤ w ∧ t.y + t.s ≤ h
+def Moser.Apart : Moser.Tile → Moser.Tile → Prop :=
+fun t u => t.x + t.s ≤ u.x ∨ u.x + u.s ≤ t.x ∨ t.y + t.s ≤ u.y ∨ u.y + u.s ≤ t.y
+'Moser.family_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.family_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.family_constant (accepted : Moser.Verify.Verified) : IsLeast {b | Moser.FamilyUniversal b} Moser.C
+def Moser.FamilyUniversal : ℝ → Prop :=
+fun b =>
+  ∀ {ι : Type} (s : ι → ℝ),
+    (∀ (i : ι), 0 < s i) →
+      HasSum (fun i => s i ^ 2) 1 →
+        ∃ w h x y,
+          w * h ≤ b ∧
+            (∀ (i : ι), Moser.Inside w h { s := s i, x := x i, y := y i }) ∧
+              ∀ (i j : ι), i ≠ j → Moser.Apart { s := s i, x := x i, y := y i } { s := s j, x := x j, y := y j }
+def Moser.C : ℝ :=
+(2 + √3) / 3
+def Moser.R : ℝ :=
+87 / 70
+def Moser.FitsArea : (ℕ → ℝ) → ℝ → Prop :=
+fun s B => ∃ w h x y, Moser.InfiniteBox s w h x y ∧ w * h ≤ B
+def Moser.Ordered : (ℕ → ℝ) → Prop :=
+fun s => Antitone s ∧ ∀ (i : ℕ), 0 ≤ s i
+def Moser.exampleSides : ℕ → ℝ :=
+fun i => if i = 0 then √3 / √6 else if i ≤ 3 then 1 / √6 else 0
+def Moser.boxA : ℝ → ℝ → ℝ → ℝ :=
+fun a b d => (a + b) * (a + d)
+def Moser.boxB : ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun a b c d => (a + b + c) * (c + d)
+'Moser.both_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.optimal_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.optimal_dimensions {s : ℕ → ℝ} {S w h : ℝ} (ho : Moser.Ordered s) (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S)
+  (hb : Moser.R * Moser.headArea s + 3 / 70 * (S - Moser.headArea s) ≤ Moser.fourArea s) (hw : h ≤ w) :
+  Moser.Admits s w h ∧ w * h ≤ Moser.fourArea s ↔
+    w = s 0 + s 1 ∧ h = s 0 + s 3 ∧ Moser.boxA (s 0) (s 1) (s 3) ≤ Moser.boxB (s 0) (s 1) (s 2) (s 3) ∨
+      w = s 0 + s 1 + s 2 ∧ h = s 2 + s 3 ∧ Moser.boxB (s 0) (s 1) (s 2) (s 3) ≤ Moser.boxA (s 0) (s 1) (s 3)
+def Moser.Admits : (ℕ → ℝ) → ℝ → ℝ → Prop :=
+fun s w h => ∃ X Y, Moser.InfiniteBox s w h X Y
+'Moser.ray_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.four_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.projection_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.profile_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.projection_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.sharp_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.profile_maximizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.sharp_profile (accepted : Moser.Verify.Verified) {S D : ℝ} (hp : 0 < S) (hd : 0 ≤ D)
+  (hb : Moser.R * S ≤ Moser.C * (S - D)) :
+  IsLeast
+    {B |
+      ∀ (s : ℕ → ℝ), Moser.Ordered s → HasSum (fun i => s i ^ 2) S → D ≤ Moser.rayDistanceSq s S → Moser.FitsArea s B}
+    (Moser.C * (S - D))
+Moser.profile_maximizers (accepted : Moser.Verify.Verified) {s : ℕ → ℝ} {S D : ℝ} (ho : Moser.Ordered s)
+  (hS : HasSum (fun i => s i ^ 2) S) (hp : 0 < S) (ht : D ≤ Moser.rayDistanceSq s S)
+  (hb : Moser.R * S < Moser.C * (S - D)) :
+  IsLeast {b | Moser.FitsArea s b} (Moser.C * (S - D)) ↔ Moser.rayDistanceSq s S = D ∧ Moser.SharpHead s
+def Moser.rayDistanceSq : (ℕ → ℝ) → ℝ → ℝ :=
+fun s S => S - Moser.rayDot s ^ 2 / 6
+def Moser.rayDot : (ℕ → ℝ) → ℝ :=
+fun s => √3 * s 0 + s 1 + s 2 + s 3
+def Moser.SharpHead : (ℕ → ℝ) → Prop :=
+fun s => s 0 = √3 * s 1 ∧ s 1 = s 2 ∧ s 2 = s 3
+'Moser.two_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.rounded_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.grouped_guillotine' depends on axioms: [propext, Classical.choice, Quot.sound]
+Moser.grouped_guillotine (accepted : Moser.Verify.Verified) {s t : ℕ → ℝ} (hs : Moser.Ordered s) (ht : Moser.Ordered t)
+  (n : ℕ) (hn : 24 ≤ n) (p : ℕ → ℕ) (hp : ∀ i < n, p i ≤ i) (hr : ∀ i < n, 2175 * (i + 1) ≤ 2177 * (p i + 1))
+  (htail : ∀ i < n, t i = s (p i)) :
+  (∀ i < n, s i ≤ t i) ∧
+    Moser.Packs (Moser.segment t n) (max (311 / 250 * Moser.area (Moser.segment s n)) (Moser.fourArea s))

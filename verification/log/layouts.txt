@@ -1,0 +1,3 @@
+Tree 1 Stats(tests=6676, leaves=44696, depth=33, rank=24, supports=96675)
+Tree 2 Stats(tests=39743, leaves=278504, depth=35, rank=24, supports=699524)
+MATCHED all plans and branches in both files

@@ -1,0 +1,10 @@
+Passed 7023 cases with seed 381025
+Largest selected prefix 23 Most plans tested 24
+('columns', 'A', False) 124
+('columns', 'A', True) 1
+('columns', 'B', False) 19
+('columns', 'B', True) 1
+('tree', 0, False) 1750
+('tree', 0, True) 29
+('tree', 1, False) 5049
+('tree', 1, True) 50

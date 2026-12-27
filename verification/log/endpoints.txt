@@ -1,0 +1,171 @@
+Exported axioms: Classical.choice, Quot.sound, propext
+Local variables are numbered by binder depth. All term arguments are explicit.
+Sort@k refers to level ID k. Universe arguments on constants are omitted.
+
+Moser.family_constant (type)
+(forallE x0 Moser.Verify.Verified
+  (IsLeast Real Real.instLE (Set.ofPred Real (lam x1 Real (Moser.FamilyUniversal x1))) Moser.C))
+
+Moser.FamilyUniversal (value)
+(lam x0 Real
+  (forallE x1 Sort@4
+    (forallE x2 (forallE x2 x1 Real)
+      (forallE x3 (forallE x3 x1
+                    (LT.lt
+                      Real
+                      Real.instLT
+                      (OfNat.ofNat Real 0 (Zero.toOfNat0 Real Real.instZero))
+                      (x2 x3)))
+        (forallE x4 (HasSum
+                      Real
+                      x1
+                      Real.instAddCommMonoid
+                      (UniformSpace.toTopologicalSpace
+                        Real
+                        (PseudoMetricSpace.toUniformSpace Real Real.pseudoMetricSpace))
+                      (lam x4 x1
+                        (HPow.hPow
+                          Real
+                          Nat
+                          Real
+                          (instHPow Real Nat (NPow.toPow Real (Monoid.toNPow Real Real.instMonoid)))
+                          (x2 x4)
+                          (OfNat.ofNat Nat 2 (instOfNatNat 2))))
+                      (OfNat.ofNat Real 1 (One.toOfNat1 Real Real.instOne))
+                      (SummationFilter.unconditional x1))
+          (Exists
+            Real
+            (lam x5 Real
+              (Exists
+                Real
+                (lam x6 Real
+                  (Exists
+                    (forallE x7 x1 Real)
+                    (lam x7 (forallE x7 x1 Real)
+                      (Exists
+                        (forallE x8 x1 Real)
+                        (lam x8 (forallE x8 x1 Real)
+                          (And
+                            (LE.le
+                              Real
+                              Real.instLE
+                              (HMul.hMul Real Real Real (instHMul Real Real.instMul) x5 x6)
+                              x0)
+                            (And
+                              (forallE x9 x1 (Moser.Inside x5 x6 (Moser.Tile.mk (x2 x9) (x7 x9) (x8 x9))))
+                              (forallE x9 x1
+                                (forallE x10 x1
+                                  (forallE x11 (Ne x1 x9 x10)
+                                    (Moser.Apart
+                                      (Moser.Tile.mk (x2 x9) (x7 x9) (x8 x9))
+                                      (Moser.Tile.mk (x2 x10) (x7 x10) (x8 x10)))))))))))))))))))))
+
+Moser.Inside (value)
+(lam x0 Real
+  (lam x1 Real
+    (lam x2 Moser.Tile
+      (And
+        (LE.le Real Real.instLE (OfNat.ofNat Real 0 (Zero.toOfNat0 Real Real.instZero)) (Moser.Tile.s x2))
+        (And
+          (LE.le
+            Real
+            Real.instLE
+            (OfNat.ofNat Real 0 (Zero.toOfNat0 Real Real.instZero))
+            (Moser.Tile.x x2))
+          (And
+            (LE.le
+              Real
+              Real.instLE
+              (OfNat.ofNat Real 0 (Zero.toOfNat0 Real Real.instZero))
+              (Moser.Tile.y x2))
+            (And
+              (LE.le
+                Real
+                Real.instLE
+                (HAdd.hAdd
+                  Real
+                  Real
+                  Real
+                  (instHAdd Real Real.instAdd)
+                  (Moser.Tile.x x2)
+                  (Moser.Tile.s x2))
+                x0)
+              (LE.le
+                Real
+                Real.instLE
+                (HAdd.hAdd
+                  Real
+                  Real
+                  Real
+                  (instHAdd Real Real.instAdd)
+                  (Moser.Tile.y x2)
+                  (Moser.Tile.s x2))
+                x1))))))))
+
+Moser.Apart (value)
+(lam x0 Moser.Tile
+  (lam x1 Moser.Tile
+    (Or
+      (LE.le
+        Real
+        Real.instLE
+        (HAdd.hAdd Real Real Real (instHAdd Real Real.instAdd) (Moser.Tile.x x0) (Moser.Tile.s x0))
+        (Moser.Tile.x x1))
+      (Or
+        (LE.le
+          Real
+          Real.instLE
+          (HAdd.hAdd Real Real Real (instHAdd Real Real.instAdd) (Moser.Tile.x x1) (Moser.Tile.s x1))
+          (Moser.Tile.x x0))
+        (Or
+          (LE.le
+            Real
+            Real.instLE
+            (HAdd.hAdd Real Real Real (instHAdd Real Real.instAdd) (Moser.Tile.y x0) (Moser.Tile.s x0))
+            (Moser.Tile.y x1))
+          (LE.le
+            Real
+            Real.instLE
+            (HAdd.hAdd Real Real Real (instHAdd Real Real.instAdd) (Moser.Tile.y x1) (Moser.Tile.s x1))
+            (Moser.Tile.y x0)))))))
+
+Moser.C (value)
+(HDiv.hDiv
+  Real
+  Real
+  Real
+  (instHDiv Real (DivInvMonoid.toDiv Real Real.instDivInvMonoid))
+  (HAdd.hAdd
+    Real
+    Real
+    Real
+    (instHAdd Real Real.instAdd)
+    (OfNat.ofNat Real 2 (instOfNatAtLeastTwo Real 2 Real.instNatCast Moser.C._proof_1))
+    (Real.sqrt (OfNat.ofNat Real 3 (instOfNatAtLeastTwo Real 3 Real.instNatCast Moser.C._proof_2))))
+  (OfNat.ofNat Real 3 (instOfNatAtLeastTwo Real 3 Real.instNatCast Moser.C._proof_2)))
+
+Moser.Verify.Verified (value)
+(Moser.Verify.Reaches Moser.Verify.roots (List.nil Moser.Verify.Goal))
+
+Moser.Verify.Reaches (value)
+(lam x0 (List Moser.Verify.Goal)
+  (lam x1 (List Moser.Verify.Goal)
+    (Exists
+      (List Moser.Verify.Event)
+      (lam x2 (List Moser.Verify.Event)
+        (Eq
+          (Option (List Moser.Verify.Goal))
+          (Moser.Verify.replay x0 x2)
+          (Option.some (List Moser.Verify.Goal) x1))))))
+
+Moser.Verify.Accepted (value)
+(Exists
+  (List Moser.Verify.Packet)
+  (lam x0 (List Moser.Verify.Packet)
+    (Exists
+      Moser.Verify.Stage
+      (lam x1 Moser.Verify.Stage
+        (Eq
+          (Option Moser.Verify.Stage)
+          (Moser.Verify.runPool Moser.Verify.initial x0)
+          (Option.some Moser.Verify.Stage x1))))))

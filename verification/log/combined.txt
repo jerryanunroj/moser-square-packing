@@ -1,0 +1,17 @@
+Layout file SHA-256 f71a615c3c2801716bb0d5c04b4d79f4e3222014a2ad843157777cd1ab883d7f
+Exit codes {'xz': 0, 'expand': 0, 'check': 0, 'Parallel': 0}
+VERIFIED
+Splits 46419
+Leaves 323200
+Supports 796199
+Comparisons 1599940
+Multipliers 2374896
+Largest rank 24
+Max depth 35
+ACCEPTED 46419 splits 323200 leaves 796199 supporting rows
+Unframed bytes 153137021
+Packets 2266
+Unframed SHA-256 526eb2f93e1f21e5141b960e8685cd0b8e37fb9674657343b28dd99d398d5bae
+Framed SHA-256 09d256e24b451a1b6966e125ee357f1bcc5abaf368fe7cb8034b07ad9608cadf
+Replay seconds 13.28
+SUCCESS

@@ -1,0 +1,1 @@
+Mathlib.Algebra.Order.BigOperators.Group.List Mathlib.Analysis.Real.Sqrt Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Topology.Algebra.InfiniteSum.Real Mathlib.Topology.Instances.Real.Lemmas Mathlib.Topology.MetricSpace.Pseudo.Pi Mathlib.Topology.Order.Compact Mathlib.Topology.Sequences 

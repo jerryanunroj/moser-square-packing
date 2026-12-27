@@ -1,0 +1,22 @@
+k=15  W=64  H= 72  maximum 2  bound 2
+k=17  W=64  H= 82  maximum 4  bound 4
+k=17  W=65  H= 80  maximum 0  bound 0
+k=18  W=64  H= 87  maximum 4  bound 5
+k=19  W=64  H= 92  maximum 2  bound 2
+k=19  W=65  H= 90  maximum 5  bound 5
+k=19  W=66  H= 88  maximum 4  bound 4
+k=19  W=67  H= 87  maximum 2  bound 2
+k=19  W=71  H= 81  maximum 6  bound 6
+k=19  W=72  H= 80  maximum 3  bound 6
+k=20  W=64  H= 97  maximum 3  bound 4
+k=21  W=64  H=102  maximum 4  bound 4
+k=21  W=65  H=100  maximum 6  bound 6
+k=21  W=66  H= 98  maximum 4  bound 4
+k=21  W=67  H= 96  maximum 0  bound 0
+k=22  W=64  H=107  maximum 5  bound 5
+k=22  W=65  H=105  maximum 6  bound 6
+k=22  W=66  H=103  maximum 6  bound 6
+k=22  W=80  H= 82  maximum 6  bound 6
+k=22  W=81  H= 81  maximum 3  bound 3
+k=22  W=82  H= 80  maximum 0  bound 0
+Checked 1246 widths across k from 1 to 22 and all 21 cases in Table 3.

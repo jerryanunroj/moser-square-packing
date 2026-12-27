@@ -1,0 +1,3 @@
+Completed root, cumulative splits 6676
+Completed root, cumulative splits 46419
+ACCEPTED 46419 splits 323200 leaves 796199 supporting rows

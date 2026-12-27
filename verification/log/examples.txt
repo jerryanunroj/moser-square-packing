@@ -1,0 +1,18 @@
+Figure 5. A path through the second tree
+1  k=7  columns (50) (36,13)    rows (36,24)                   86 x 86 = 7396  fail
+2  k=8  columns -               rows (50) (36,13) (24) (36)    50 x 146 = 7300  fail
+3  k=9  columns (36) (13)       rows (50) (36,24)              60 x 122 = 7320  fail
+4  k=7  columns (50) (24)       rows (36,36,13)                85 x 86 = 7310  fail
+5  k=5  columns (50) (24,13)    rows (36,36)                   74 x 86 = 6364  pass
+
+Table 1. Completing a common prefix
+Family I, k=23, test 18, S=60522.68
+  rows (23,17,17) (16,16,16,16) (16,16,16,16) (16,16,16,16) (17,17,17,16) (17,17,16,16)
+  width 67      75 new rows  area 74872.5
+  width 67.469  75 new rows  area 75396.6075
+Family II, k=23, test 18, S=60522.68
+  rows (23,17,17) (16,16,16,16) (16,16,16,16) (16,16,16,16) (17,17,17,16) (17,17,16,16)
+  width 67      76 new rows  area 75324.75
+  width 67.469  61 new rows  area 62280.6339
+
+All example checks passed.

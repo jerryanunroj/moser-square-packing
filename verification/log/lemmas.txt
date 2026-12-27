@@ -1,0 +1,7 @@
+'Moser.Lemmas.Shelved.admits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.shelf_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.both_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.three_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.continuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Moser.Lemmas.shelves' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,9 @@
+Rejected truncated
+Rejected wrong rank
+Rejected bad label
+Rejected zero weight
+Rejected failed norm
+Rejected empty dual
+Rejected bad row
+Rejected false contradiction
+Negative tests passed in all three checkers.
