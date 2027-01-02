@@ -2,7 +2,7 @@
 
 **Jerry Anunrojwong** · Yale School of Management
 
-[Paper (PDF)](moser-square-packing.pdf) · [LaTeX source](moser-square-packing.tex) · [Proof verification guide](verification/README.md)
+[Paper on SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7870998) · [Paper (PDF)](moser-square-packing.pdf) · [LaTeX source](moser-square-packing.tex) · [Proof verification guide](verification/README.md)
 
 ## Reading the paper
 
